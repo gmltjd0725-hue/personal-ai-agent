@@ -1,0 +1,17 @@
+from pathlib import Path
+
+WORKSPACE = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "workspace"
+).resolve()
+
+
+def list_workspace_files() -> list[str]:
+    """Return files inside the permitted workspace."""
+
+    return sorted(
+        str(path.relative_to(WORKSPACE))
+        for path in WORKSPACE.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    )

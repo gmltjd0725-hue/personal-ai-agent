@@ -1,0 +1,77 @@
+﻿import httpx
+from app.tools.registry import register_tool, execute_tool
+
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+MODEL_NAME = "qwen2.5:1.5b"
+
+
+def calculator(a: float, b: float) -> float:
+    return a + b
+
+
+register_tool("calculator", calculator)
+
+TOOL_SCHEMA = [{
+    "type": "function",
+    "function": {
+        "name": "calculator",
+        "description": "Add two numbers and return the sum.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "a": {"type": "number"},
+                "b": {"type": "number"}
+            },
+            "required": ["a", "b"]
+        }
+    }
+}]
+
+
+async def run_agent(user_message: str) -> dict:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI agent. "
+                "For arithmetic requests, call the calculator tool. "
+                "Never invent tool results."
+            )
+        },
+        {"role": "user", "content": user_message}
+    ]
+
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "tools": TOOL_SCHEMA,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        assistant_message = response.json()["message"]
+
+    tool_calls = assistant_message.get("tool_calls", [])
+
+    if not tool_calls:
+        return {
+            "response": assistant_message.get("content", ""),
+            "tool_used": None,
+            "tool_result": None
+        }
+
+    call = tool_calls[0]["function"]
+    tool_name = call["name"]
+    arguments = call["arguments"]
+
+    result = execute_tool(tool_name, **arguments)
+
+    return {
+        "response": f"계산 결과는 {result}입니다.",
+        "tool_used": tool_name,
+        "tool_result": result
+    }

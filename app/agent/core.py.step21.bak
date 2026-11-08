@@ -1,0 +1,120 @@
+import httpx
+from app.tools.registry import register_tool, execute_tool
+from app.tools.file_tools import list_workspace_files
+
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+MODEL_NAME = "qwen2.5:1.5b"
+
+
+def calculator(a: float, b: float) -> float:
+    return a + b
+
+
+register_tool("calculator", calculator)
+register_tool("list_workspace_files", list_workspace_files)
+
+TOOL_SCHEMA = [{
+    "type": "function",
+    "function": {
+        "name": "calculator",
+        "description": "Add two numbers and return the sum.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "a": {"type": "number"},
+                "b": {"type": "number"}
+            },
+            "required": ["a", "b"]
+        }
+    }
+}]
+
+
+TOOL_SCHEMA.append({
+    "type": "function",
+    "function": {
+        "name": "list_workspace_files",
+        "description": "List files in the permitted workspace directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
+})
+
+
+async def run_agent(user_message: str) -> dict:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI agent. "
+                "For arithmetic requests, call the calculator tool. "
+                "Never invent tool results. "
+                "Answer the user in Korean."
+            )
+        },
+        {"role": "user", "content": user_message}
+    ]
+
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "tools": TOOL_SCHEMA,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        assistant_message = response.json()["message"]
+
+        tool_calls = assistant_message.get("tool_calls", [])
+
+        if not tool_calls:
+            return {
+                "response": assistant_message.get("content", ""),
+                "tool_used": None,
+                "tool_result": None
+            }
+
+        messages.append(assistant_message)
+        executed = []
+
+        for call in tool_calls:
+            function = call["function"]
+            name = function["name"]
+            arguments = function["arguments"]
+
+            if isinstance(arguments, str):
+                arguments = json.loads(arguments)
+
+            result = execute_tool(name, **arguments)
+            executed.append({"name": name, "result": result})
+
+            messages.append({
+                "role": "tool",
+                "tool_name": name,
+                "content": str(result)
+            })
+
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        final_message = response.json()["message"]
+
+    return {
+        "response": final_message.get("content", ""),
+        "tool_used": executed[0]["name"],
+        "tool_result": executed[0]["result"]
+    }

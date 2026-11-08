@@ -1,0 +1,19 @@
+﻿from app.agent.core import run_agent
+from app.memory.database import save_task
+
+
+async def run_agent_with_memory(user_message: str) -> dict:
+    result = await run_agent(user_message)
+
+    task_id = save_task(
+        user_message=user_message,
+        agent_response=result["response"],
+        tool_used=result["tool_used"],
+        tool_result=str(result["tool_result"])
+        if result["tool_result"] is not None else None
+    )
+
+    return {
+        **result,
+        "task_id": task_id
+    }
