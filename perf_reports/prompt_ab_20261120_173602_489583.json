@@ -1,0 +1,24 @@
+{
+  "experiment": "AST summary removal",
+  "same_evidence": true,
+  "evidence_items": 8,
+  "A_prompt_chars": 2876,
+  "B_prompt_chars": 2138,
+  "prompt_chars_saved": 738,
+  "A_seconds": 60.061,
+  "B_seconds": 41.334,
+  "time_saved_seconds": 18.727,
+  "A_citations": {
+    "citations": [],
+    "invalid_citations": [],
+    "citation_missing": true
+  },
+  "B_citations": {
+    "citations": [],
+    "invalid_citations": [],
+    "citation_missing": true
+  },
+  "baseline_status": "success",
+  "baseline_review_status": "attention_required",
+  "decision": "MANUAL_REVIEW_REQUIRED"
+}

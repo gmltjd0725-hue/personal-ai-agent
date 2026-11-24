@@ -1,0 +1,3 @@
+    target = WORKSPACE / filename
+
+    # Reject symlinks and parent-directory traversal

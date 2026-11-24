@@ -1,0 +1,22 @@
+TOOL_SCHEMA.append({
+    "type": "function",
+    "function": {
+        "name": "read_workspace_file",
+        "description": (
+            "Read the contents of a text file inside the permitted workspace. "
+            "Use this when the user asks what a file contains."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "filename": {
+                    "type": "string",
+                    "description": "Relative file path, for example test.txt"
+                }
+            },
+            "required": ["filename"]
+        }
+    }
+})
+
+

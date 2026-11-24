@@ -1,0 +1,1 @@
+def register_tool(name: str, func: Callable[..., Any]) -> None:

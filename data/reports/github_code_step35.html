@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>GitHub 코드 분석 보고서</title><style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: "Malgun Gothic", "Segoe UI", sans-serif;
+        color: #17243a;
+        background: #f5f7fb;
+        line-height: 1.65;
+        margin: 0;
+    }
+    main { max-width: 1300px; margin: auto; padding: 30px 22px 90px; }
+    h1 { font-size: 29px; margin-bottom: 8px; }
+    h2 { font-size: 23px; margin-top: 0; }
+    h3 { margin-top: 26px; }
+    small { font-weight: 400; color: #66758a; display: block; }
+    section {
+        background: white;
+        border: 1px solid #e1e5ee;
+        border-radius: 14px;
+        padding: 26px;
+        margin-top: 25px;
+    }
+    .panel {
+        border: 1px solid #e1e5ee;
+        border-radius: 10px;
+        padding: 16px;
+        margin-top: 16px;
+    }
+    pre {
+        white-space: pre;
+        overflow-x: auto;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.65;
+        margin: 0;
+        tab-size: 4;
+    }
+    .panel pre {
+        background: #101b30;
+        color: #edf3ff;
+        border-radius: 8px;
+        padding: 20px;
+    }
+    .comparison {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        border: 1px solid #dfe5ef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .compare-heading {
+        background: #233653;
+        color: white;
+        padding: 13px 16px;
+        font-weight: 700;
+    }
+    .code-cell, .explain-cell {
+        min-width: 0;
+        padding: 13px 16px;
+        border-top: 1px solid #e7ebf2;
+    }
+    .code-cell {
+        background: #f3f6fb;
+        border-right: 1px solid #dfe5ef;
+    }
+    .explain-cell p { margin: 6px 0 0; }
+    .flow {
+        max-width: 620px;
+        margin: 24px auto;
+        text-align: center;
+    }
+    .node {
+        border: 2px solid #a7bfdc;
+        border-radius: 10px;
+        padding: 18px;
+        background: #f5f9ff;
+    }
+    .node strong { display: block; font-size: 17px; }
+    .arrow { padding: 16px; font-weight: 700; color: #34669d; }
+    .note {
+        border-left: 3px solid #8498b4;
+        padding-left: 14px;
+        color: #53657c;
+    }
+    nav a { margin-right: 18px; color: #1b5a9c; }
+    @media (max-width: 760px) {
+        .comparison { grid-template-columns: minmax(0, 1fr); }
+        .compare-heading { display: none; }
+        .code-cell { border-right: 0; }
+        .explain-cell { border-bottom: 2px solid #cfd8e5; }
+        section { padding: 15px; }
+    }
+    </style></head><body><main><header><h1>GitHub 소스코드 상세 분석 보고서</h1><p>원본 코드 · 줄별 설명 · 함수 연결 관계</p><p>출처: personal-ai-agent / GitHub main</p><nav><a href="#original">전체 원본 코드</a><a href="#comparison">코드와 설명 비교</a><a href="#connection">함수 연결 구조</a></nav></header><section id="original"><h2>01. 전체 원본 코드</h2>
+<p>GitHub main 브랜치에서 읽은 분석 대상 함수의 전체 코드를 줄 번호와 함께 표시합니다.</p>
+<article class="panel"><h3>run_agent() <small>app/agent/core.py</small></h3><pre><code>  70  async def run_agent(user_message: str) -&gt; dict:
+  71      messages = [
+  72          {
+  73              &quot;role&quot;: &quot;system&quot;,
+  74              &quot;content&quot;: (
+  75                  &quot;You are a helpful AI agent. &quot;
+  76                  &quot;For arithmetic requests, call the calculator tool. &quot;
+  77                  &quot;Never invent tool results. &quot;
+  78                  &quot;Answer the user in Korean.&quot;
+  79              )
+  80          },
+  81          {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message}
+  82      ]
+  83  
+  84      async with httpx.AsyncClient(timeout=120.0) as client:
+  85          response = await client.post(
+  86              OLLAMA_URL,
+  87              json={
+  88                  &quot;model&quot;: MODEL_NAME,
+  89                  &quot;messages&quot;: messages,
+  90                  &quot;tools&quot;: TOOL_SCHEMA,
+  91                  &quot;options&quot;: {&quot;temperature&quot;: 0},
+  92                  &quot;stream&quot;: False
+  93              }
+  94          )
+  95          response.raise_for_status()
+  96          assistant_message = response.json()[&quot;message&quot;]
+  97  
+  98          tool_calls = assistant_message.get(&quot;tool_calls&quot;, [])
+  99  
+ 100          if not tool_calls:
+ 101              return {
+ 102                  &quot;response&quot;: assistant_message.get(&quot;content&quot;, &quot;&quot;),
+ 103                  &quot;tool_used&quot;: None,
+ 104                  &quot;tool_result&quot;: None
+ 105              }
+ 106  
+ 107          messages.append(assistant_message)
+ 108          executed = []
+ 109  
+ 110          for call in tool_calls:
+ 111              function = call[&quot;function&quot;]
+ 112              name = function[&quot;name&quot;]
+ 113              arguments = function[&quot;arguments&quot;]
+ 114  
+ 115              if isinstance(arguments, str):
+ 116                  arguments = json.loads(arguments)
+ 117  
+ 118              result = execute_tool(name, **arguments)
+ 119              executed.append({&quot;name&quot;: name, &quot;result&quot;: result})
+ 120  
+ 121              messages.append({
+ 122                  &quot;role&quot;: &quot;tool&quot;,
+ 123                  &quot;tool_name&quot;: name,
+ 124                  &quot;content&quot;: str(result)
+ 125              })
+ 126  
+ 127          response = await client.post(
+ 128              OLLAMA_URL,
+ 129              json={
+ 130                  &quot;model&quot;: MODEL_NAME,
+ 131                  &quot;messages&quot;: messages,
+ 132                  &quot;options&quot;: {&quot;temperature&quot;: 0},
+ 133                  &quot;stream&quot;: False
+ 134              }
+ 135          )
+ 136          response.raise_for_status()
+ 137          final_message = response.json()[&quot;message&quot;]
+ 138  
+ 139      return {
+ 140          &quot;response&quot;: final_message.get(&quot;content&quot;, &quot;&quot;),
+ 141          &quot;tool_used&quot;: executed[0][&quot;name&quot;],
+ 142          &quot;tool_result&quot;: executed[0][&quot;result&quot;]
+ 143      }</code></pre></article>
+<article class="panel"><h3>run_agent_with_memory() <small>app/agent/memory_agent.py</small></h3><pre><code>  14  async def run_agent_with_memory(user_message: str) -&gt; dict:
+  15      history = get_recent_tasks(limit=5)
+  16  
+  17      if history:
+  18          history_text = &quot;\n&quot;.join(
+  19              f&quot;User: {item[&#x27;user_message&#x27;]}\n&quot;
+  20              f&quot;Agent: {item[&#x27;agent_response&#x27;]}&quot;
+  21              for item in reversed(history)
+  22          )
+  23      else:
+  24          history_text = &quot;No previous tasks.&quot;
+  25  
+  26      memory_request = (
+  27          &quot;Answer the user&#x27;s question using previous task records &quot;
+  28          &quot;when relevant. Do not invent missing history. &quot;
+  29          &quot;Respond in Korean.\n\n&quot;
+  30          f&quot;Previous tasks:\n{history_text}\n\n&quot;
+  31          f&quot;Current user question:\n{user_message}&quot;
+  32      )
+  33  
+  34      # Test whether the question explicitly asks about past activity.
+  35      memory_keywords = (
+  36          &quot;previous&quot;, &quot;before&quot;, &quot;last time&quot;, &quot;remember&quot;,
+  37          &quot;\uc774\uc804&quot;, &quot;\uc9c0\ub09c&quot;, &quot;\uae30\uc5b5&quot;, &quot;\uacfc\uac70&quot;
+  38      )
+  39  
+  40      is_memory_question = any(
+  41          keyword in user_message.lower()
+  42          for keyword in memory_keywords
+  43      )
+  44  
+  45      if is_memory_question:
+  46          async with httpx.AsyncClient(timeout=120.0) as client:
+  47              response = await client.post(
+  48                  OLLAMA_URL,
+  49                  json={
+  50                      &quot;model&quot;: MODEL_NAME,
+  51                      &quot;messages&quot;: [
+  52                          {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: memory_request}
+  53                      ],
+  54                      &quot;stream&quot;: False
+  55                  }
+  56              )
+  57              response.raise_for_status()
+  58              answer = response.json()[&quot;message&quot;][&quot;content&quot;]
+  59  
+  60          result = {
+  61              &quot;response&quot;: answer,
+  62              &quot;tool_used&quot;: None,
+  63              &quot;tool_result&quot;: None
+  64          }
+  65      else:
+  66          result = await run_agent(user_message)
+  67  
+  68      task_id = save_task(
+  69          user_message=user_message,
+  70          agent_response=result[&quot;response&quot;],
+  71          tool_used=result[&quot;tool_used&quot;],
+  72          tool_result=(
+  73              str(result[&quot;tool_result&quot;])
+  74              if result[&quot;tool_result&quot;] is not None else None
+  75          )
+  76      )
+  77  
+  78      return {**result, &quot;task_id&quot;: task_id}</code></pre></article>
+</section><section id="comparison"><h2>02. 원본 코드 ↔ 줄별 상세 설명</h2>
+<p>왼쪽은 실제 코드, 오른쪽은 Python AST에서 확인한 구문과 동작입니다. 함수 호출 결과나 개발 의도는 임의로 만들지 않습니다.</p>
+<h3>run_agent() <small>app/agent/core.py</small></h3><div class="comparison"><div class="compare-heading">원본 코드</div><div class="compare-heading">코드 설명</div>
+<div class="code-cell"><pre><code>  71      messages = [
+  72          {
+  73              &quot;role&quot;: &quot;system&quot;,
+  74              &quot;content&quot;: (
+  75                  &quot;You are a helpful AI agent. &quot;
+  76                  &quot;For arithmetic requests, call the calculator tool. &quot;
+  77                  &quot;Never invent tool results. &quot;
+  78                  &quot;Answer the user in Korean.&quot;
+  79              )
+  80          },
+  81          {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message}
+  82      ]</code></pre></div><div class="explain-cell"><strong>71줄</strong><p>`[{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &#x27;You are a helpful AI agent. For arithmetic requests, call the calculator tool. Never invent tool results. Answer the user in Kor` 값을 `messages`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  84      async with httpx.AsyncClient(timeout=120.0) as client:</code></pre></div><div class="explain-cell"><strong>84줄</strong><p>with 문으로 자원을 사용하는 구간입니다.</p></div>
+<div class="code-cell"><pre><code>  85          response = await client.post(
+  86              OLLAMA_URL,
+  87              json={
+  88                  &quot;model&quot;: MODEL_NAME,
+  89                  &quot;messages&quot;: messages,
+  90                  &quot;tools&quot;: TOOL_SCHEMA,
+  91                  &quot;options&quot;: {&quot;temperature&quot;: 0},
+  92                  &quot;stream&quot;: False
+  93              }
+  94          )</code></pre></div><div class="explain-cell"><strong>85줄</strong><p>비동기로 기다린 client.post()를 호출한 결과을 `response`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  95          response.raise_for_status()</code></pre></div><div class="explain-cell"><strong>95줄</strong><p>response.raise_for_status()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code>  96          assistant_message = response.json()[&quot;message&quot;]</code></pre></div><div class="explain-cell"><strong>96줄</strong><p>`response.json()[&#x27;message&#x27;]` 값을 `assistant_message`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  98          tool_calls = assistant_message.get(&quot;tool_calls&quot;, [])</code></pre></div><div class="explain-cell"><strong>98줄</strong><p>assistant_message.get()를 호출한 결과을 `tool_calls`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 100          if not tool_calls:</code></pre></div><div class="explain-cell"><strong>100줄</strong><p>`not tool_calls` 조건을 검사합니다. 조건이 참일 때와 거짓일 때의 코드는 원본에서 구분해 확인해야 합니다.</p></div>
+<div class="code-cell"><pre><code> 101              return {
+ 102                  &quot;response&quot;: assistant_message.get(&quot;content&quot;, &quot;&quot;),
+ 103                  &quot;tool_used&quot;: None,
+ 104                  &quot;tool_result&quot;: None
+ 105              }</code></pre></div><div class="explain-cell"><strong>101줄</strong><p>`{&#x27;response&#x27;: assistant_message.get(&#x27;content&#x27;, &#x27;&#x27;), &#x27;tool_used&#x27;: None, &#x27;tool_result&#x27;: None}` 값을 호출한 쪽에 반환합니다.</p></div>
+<div class="code-cell"><pre><code> 107          messages.append(assistant_message)</code></pre></div><div class="explain-cell"><strong>107줄</strong><p>messages.append()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code> 108          executed = []</code></pre></div><div class="explain-cell"><strong>108줄</strong><p>`[]` 값을 `executed`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 110          for call in tool_calls:</code></pre></div><div class="explain-cell"><strong>110줄</strong><p>`tool_calls`를 순회하며 반복문 내부의 코드를 실행합니다.</p></div>
+<div class="code-cell"><pre><code> 111              function = call[&quot;function&quot;]</code></pre></div><div class="explain-cell"><strong>111줄</strong><p>`call[&#x27;function&#x27;]` 값을 `function`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 112              name = function[&quot;name&quot;]</code></pre></div><div class="explain-cell"><strong>112줄</strong><p>`function[&#x27;name&#x27;]` 값을 `name`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 113              arguments = function[&quot;arguments&quot;]</code></pre></div><div class="explain-cell"><strong>113줄</strong><p>`function[&#x27;arguments&#x27;]` 값을 `arguments`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 115              if isinstance(arguments, str):</code></pre></div><div class="explain-cell"><strong>115줄</strong><p>`isinstance(arguments, str)` 조건을 검사합니다. 조건이 참일 때와 거짓일 때의 코드는 원본에서 구분해 확인해야 합니다.</p></div>
+<div class="code-cell"><pre><code> 116                  arguments = json.loads(arguments)</code></pre></div><div class="explain-cell"><strong>116줄</strong><p>json.loads()를 호출한 결과을 `arguments`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 118              result = execute_tool(name, **arguments)</code></pre></div><div class="explain-cell"><strong>118줄</strong><p>execute_tool()를 호출한 결과을 `result`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 119              executed.append({&quot;name&quot;: name, &quot;result&quot;: result})</code></pre></div><div class="explain-cell"><strong>119줄</strong><p>executed.append()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code> 121              messages.append({
+ 122                  &quot;role&quot;: &quot;tool&quot;,
+ 123                  &quot;tool_name&quot;: name,
+ 124                  &quot;content&quot;: str(result)
+ 125              })</code></pre></div><div class="explain-cell"><strong>121줄</strong><p>messages.append()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code> 127          response = await client.post(
+ 128              OLLAMA_URL,
+ 129              json={
+ 130                  &quot;model&quot;: MODEL_NAME,
+ 131                  &quot;messages&quot;: messages,
+ 132                  &quot;options&quot;: {&quot;temperature&quot;: 0},
+ 133                  &quot;stream&quot;: False
+ 134              }
+ 135          )</code></pre></div><div class="explain-cell"><strong>127줄</strong><p>비동기로 기다린 client.post()를 호출한 결과을 `response`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 136          response.raise_for_status()</code></pre></div><div class="explain-cell"><strong>136줄</strong><p>response.raise_for_status()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code> 137          final_message = response.json()[&quot;message&quot;]</code></pre></div><div class="explain-cell"><strong>137줄</strong><p>`response.json()[&#x27;message&#x27;]` 값을 `final_message`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code> 139      return {
+ 140          &quot;response&quot;: final_message.get(&quot;content&quot;, &quot;&quot;),
+ 141          &quot;tool_used&quot;: executed[0][&quot;name&quot;],
+ 142          &quot;tool_result&quot;: executed[0][&quot;result&quot;]
+ 143      }</code></pre></div><div class="explain-cell"><strong>139줄</strong><p>`{&#x27;response&#x27;: final_message.get(&#x27;content&#x27;, &#x27;&#x27;), &#x27;tool_used&#x27;: executed[0][&#x27;name&#x27;], &#x27;tool_result&#x27;: executed[0][&#x27;result&#x27;]}` 값을 호출한 쪽에 반환합니다.</p></div>
+</div>
+<h3>run_agent_with_memory() <small>app/agent/memory_agent.py</small></h3><div class="comparison"><div class="compare-heading">원본 코드</div><div class="compare-heading">코드 설명</div>
+<div class="code-cell"><pre><code>  15      history = get_recent_tasks(limit=5)</code></pre></div><div class="explain-cell"><strong>15줄</strong><p>get_recent_tasks()를 호출한 결과을 `history`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  17      if history:</code></pre></div><div class="explain-cell"><strong>17줄</strong><p>`history` 조건을 검사합니다. 조건이 참일 때와 거짓일 때의 코드는 원본에서 구분해 확인해야 합니다.</p></div>
+<div class="code-cell"><pre><code>  18          history_text = &quot;\n&quot;.join(
+  19              f&quot;User: {item[&#x27;user_message&#x27;]}\n&quot;
+  20              f&quot;Agent: {item[&#x27;agent_response&#x27;]}&quot;
+  21              for item in reversed(history)
+  22          )</code></pre></div><div class="explain-cell"><strong>18줄</strong><p>join()를 호출한 결과을 `history_text`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  24          history_text = &quot;No previous tasks.&quot;</code></pre></div><div class="explain-cell"><strong>24줄</strong><p>`&#x27;No previous tasks.&#x27;` 값을 `history_text`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  26      memory_request = (
+  27          &quot;Answer the user&#x27;s question using previous task records &quot;
+  28          &quot;when relevant. Do not invent missing history. &quot;
+  29          &quot;Respond in Korean.\n\n&quot;
+  30          f&quot;Previous tasks:\n{history_text}\n\n&quot;
+  31          f&quot;Current user question:\n{user_message}&quot;
+  32      )</code></pre></div><div class="explain-cell"><strong>26줄</strong><p>`f&quot;Answer the user&#x27;s question using previous task records when relevant. Do not invent missing history. Respond in Korean.\n\nPrevious tasks:\n{history_text}\n\n` 값을 `memory_request`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  35      memory_keywords = (
+  36          &quot;previous&quot;, &quot;before&quot;, &quot;last time&quot;, &quot;remember&quot;,
+  37          &quot;\uc774\uc804&quot;, &quot;\uc9c0\ub09c&quot;, &quot;\uae30\uc5b5&quot;, &quot;\uacfc\uac70&quot;
+  38      )</code></pre></div><div class="explain-cell"><strong>35줄</strong><p>`(&#x27;previous&#x27;, &#x27;before&#x27;, &#x27;last time&#x27;, &#x27;remember&#x27;, &#x27;이전&#x27;, &#x27;지난&#x27;, &#x27;기억&#x27;, &#x27;과거&#x27;)` 값을 `memory_keywords`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  40      is_memory_question = any(
+  41          keyword in user_message.lower()
+  42          for keyword in memory_keywords
+  43      )</code></pre></div><div class="explain-cell"><strong>40줄</strong><p>any()를 호출한 결과을 `is_memory_question`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  45      if is_memory_question:</code></pre></div><div class="explain-cell"><strong>45줄</strong><p>`is_memory_question` 조건을 검사합니다. 조건이 참일 때와 거짓일 때의 코드는 원본에서 구분해 확인해야 합니다.</p></div>
+<div class="code-cell"><pre><code>  46          async with httpx.AsyncClient(timeout=120.0) as client:</code></pre></div><div class="explain-cell"><strong>46줄</strong><p>with 문으로 자원을 사용하는 구간입니다.</p></div>
+<div class="code-cell"><pre><code>  47              response = await client.post(
+  48                  OLLAMA_URL,
+  49                  json={
+  50                      &quot;model&quot;: MODEL_NAME,
+  51                      &quot;messages&quot;: [
+  52                          {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: memory_request}
+  53                      ],
+  54                      &quot;stream&quot;: False
+  55                  }
+  56              )</code></pre></div><div class="explain-cell"><strong>47줄</strong><p>비동기로 기다린 client.post()를 호출한 결과을 `response`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  57              response.raise_for_status()</code></pre></div><div class="explain-cell"><strong>57줄</strong><p>response.raise_for_status()를 호출합니다. 반환값을 변수에 직접 저장하는 구문은 아닙니다.</p></div>
+<div class="code-cell"><pre><code>  58              answer = response.json()[&quot;message&quot;][&quot;content&quot;]</code></pre></div><div class="explain-cell"><strong>58줄</strong><p>`response.json()[&#x27;message&#x27;][&#x27;content&#x27;]` 값을 `answer`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  60          result = {
+  61              &quot;response&quot;: answer,
+  62              &quot;tool_used&quot;: None,
+  63              &quot;tool_result&quot;: None
+  64          }</code></pre></div><div class="explain-cell"><strong>60줄</strong><p>`{&#x27;response&#x27;: answer, &#x27;tool_used&#x27;: None, &#x27;tool_result&#x27;: None}` 값을 `result`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  66          result = await run_agent(user_message)</code></pre></div><div class="explain-cell"><strong>66줄</strong><p>비동기로 기다린 run_agent()를 호출한 결과을 `result`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  68      task_id = save_task(
+  69          user_message=user_message,
+  70          agent_response=result[&quot;response&quot;],
+  71          tool_used=result[&quot;tool_used&quot;],
+  72          tool_result=(
+  73              str(result[&quot;tool_result&quot;])
+  74              if result[&quot;tool_result&quot;] is not None else None
+  75          )
+  76      )</code></pre></div><div class="explain-cell"><strong>68줄</strong><p>save_task()를 호출한 결과을 `task_id`에 저장합니다.</p></div>
+<div class="code-cell"><pre><code>  78      return {**result, &quot;task_id&quot;: task_id}</code></pre></div><div class="explain-cell"><strong>78줄</strong><p>`{**result, &#x27;task_id&#x27;: task_id}` 값을 호출한 쪽에 반환합니다.</p></div>
+</div>
+</section><section id="connection"><h2>03. 두 함수가 어떻게 연결되는가?</h2>
+<p>처음 보는 사람도 호출하는 쪽과 호출되는 쪽을 구분할 수 있도록 표시합니다.</p>
+<div class="flow"><div class="node"><strong>① run_agent_with_memory()</strong><small>app/agent/memory_agent.py:66</small><p>호출하는 함수</p></div><div class="arrow">↓ run_agent(user_message) 호출</div><div class="node"><strong>② run_agent()</strong><small>app/agent/core.py:70</small><p>호출되는 함수</p></div></div>
+<h3>연결 관계를 순서대로 설명하면</h3><ol><li><code>run_agent_with_memory()</code> 함수에서 <code>run_agent(user_message)</code>를 호출합니다.</li><li><code>user_message</code>를 전달하고, 비동기 처리 결과를 기다립니다.</li><li>돌아온 결과는 호출하는 쪽의 <code>result</code> 변수에 저장됩니다.</li><li>이후의 작업 결과 저장 및 반환 과정은 <code>memory_agent.py</code> 원본에서 확인할 수 있습니다.</li></ol>
+<p class="note">이 호출은 특정 조건에 따라 실행될 수 있습니다. 모든 요청에서 실행된다는 뜻은 아닙니다.</p></section><section><h2>04. 분석 범위와 한계</h2><p>표시된 코드는 실제 GitHub 조회 결과이며, 설명은 Python AST와 정해진 설명 규칙으로 작성했습니다. 코드의 모든 실행 결과, 네트워크 응답, 개발자의 설계 의도, 동적 호출까지 검증한 것은 아닙니다.</p></section></main></body></html>

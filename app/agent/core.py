@@ -1,3 +1,4 @@
+import json
 import httpx
 from app.tools.registry import register_tool, execute_tool
 from app.tools.file_tools import list_workspace_files, read_workspace_file
@@ -106,6 +107,9 @@ async def run_agent(user_message: str) -> dict:
 
         messages.append(assistant_message)
         executed = []
+        # RUNTIME_EVIDENCE_V1
+        from app.agent.runtime_evidence import capture_tool_evidence
+        _runtime_evidence = []
 
         for call in tool_calls:
             function = call["function"]
@@ -115,7 +119,31 @@ async def run_agent(user_message: str) -> dict:
             if isinstance(arguments, str):
                 arguments = json.loads(arguments)
 
-            result = execute_tool(name, **arguments)
+            if name == "read_workspace_file":
+                return {
+                    "response": (
+                        "파일 읽기 승인이 필요합니다. "
+                        "승인 계획을 작성한 후 보호된 실행기를 사용하세요."
+                    ),
+                    "tool_used": None,
+                    "tool_result": None,
+                    "pending_tool": {
+                        "name": name,
+                        "arguments": arguments,
+                    },
+                }
+
+            try:
+                result = execute_tool(name, **arguments)
+                _runtime_evidence.extend(
+                    capture_tool_evidence(name, arguments, result)
+                )
+            except (PermissionError, ValueError, TypeError) as exc:
+                return {
+                    "response": f"도구 실행 차단: {exc}",
+                    "tool_used": None,
+                    "tool_result": None,
+                }
             executed.append({"name": name, "result": result})
 
             messages.append({
@@ -139,5 +167,6 @@ async def run_agent(user_message: str) -> dict:
     return {
         "response": final_message.get("content", ""),
         "tool_used": executed[0]["name"],
-        "tool_result": executed[0]["result"]
+        "tool_result": executed[0]["result"],
+        "evidence_manifest": _runtime_evidence,
     }

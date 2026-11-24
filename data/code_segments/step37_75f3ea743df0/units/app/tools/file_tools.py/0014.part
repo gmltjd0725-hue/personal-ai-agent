@@ -1,0 +1,3 @@
+    if not target.is_file():
+        raise FileNotFoundError(filename)
+

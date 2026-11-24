@@ -1,0 +1,17 @@
+TOOL_SCHEMA = [{
+    "type": "function",
+    "function": {
+        "name": "calculator",
+        "description": "Add two numbers and return the sum.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "a": {"type": "number"},
+                "b": {"type": "number"}
+            },
+            "required": ["a", "b"]
+        }
+    }
+}]
+
+

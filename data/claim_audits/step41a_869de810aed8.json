@@ -1,0 +1,71 @@
+{
+  "claims_total": 6,
+  "verified_claims": 0,
+  "contradictions_or_invalid": 1,
+  "needs_review": 5,
+  "claims": [
+    {
+      "index": 1,
+      "text": "[F1] run_agent 함수는 사용자 메시지를 기반으로 Agent를 실행하고 결과를 반환하는 역할을 합니다.",
+      "citation_ids": [
+        "F1"
+      ],
+      "status": "needs_review",
+      "issues": []
+    },
+    {
+      "index": 2,
+      "text": "[F2] run_agent 함수는 app/agent/core.py 파일에서 정의되어 있으며, 사용자 메시지(user_message)를 인자로 받아 Agent를 실행하고 결과를 반환합니다.",
+      "citation_ids": [
+        "F2"
+      ],
+      "status": "needs_review",
+      "issues": []
+    },
+    {
+      "index": 3,
+      "text": "[F3] run_agent 함수는 `is_memory_question` 조건이 거짓인 경우에만 실행됩니다. 이는 run_agent_with_memory 함수와 연결되어 있으며, `is_memory_question`는 메시지가 기억 질문인지 여부를 나타내는 변수입니다.",
+      "citation_ids": [
+        "F3"
+      ],
+      "status": "contradiction_or_invalid",
+      "issues": [
+        "호출 위치의 조건을 함수 전체의 실행 조건으로 일반화한 표현"
+      ]
+    },
+    {
+      "index": 4,
+      "text": "[F4] run_agent 함수는 전달된 인자인 `user_message`를 사용하여 Agent를 실행하고 결과를 반환합니다. 반환된 결과는 `result` 변수에 저장됩니다.",
+      "citation_ids": [
+        "F4"
+      ],
+      "status": "needs_review",
+      "issues": []
+    },
+    {
+      "index": 5,
+      "text": "[F5] run_agent 함수의 결과는 `result` 변수에 저장된 Agent의 결과로 전달됩니다. 이 결과는 `run_agent_with_memory` 함수에서 사용됩니다.",
+      "citation_ids": [
+        "F5"
+      ],
+      "status": "needs_review",
+      "issues": []
+    },
+    {
+      "index": 6,
+      "text": "[F6] run_agent 함수의 반환 결과는 `result` 변수에 저장된 Agent의 결과로 전달됩니다. 이 결과는 `run_agent_with_memory` 함수에서 사용됩니다.",
+      "citation_ids": [
+        "F6"
+      ],
+      "status": "needs_review",
+      "issues": []
+    }
+  ],
+  "semantic_correctness_proven": false,
+  "review_status": "issues_detected",
+  "step": "41-A",
+  "source_commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "source_report": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\ollama_explanations\\step41_a99722224ef1.json",
+  "source_files": 17,
+  "scope": "Known contradiction patterns and citation structure only; general semantic verification is not implemented."
+}

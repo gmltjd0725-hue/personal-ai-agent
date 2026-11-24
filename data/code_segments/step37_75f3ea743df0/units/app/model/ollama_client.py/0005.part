@@ -1,0 +1,8 @@
+    payload = {
+        "model": MODEL_NAME,
+        "messages": [
+            {"role": "user", "content": message}
+        ],
+        "stream": False
+    }
+

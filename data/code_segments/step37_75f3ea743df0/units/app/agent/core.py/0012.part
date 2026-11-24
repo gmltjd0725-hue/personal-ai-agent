@@ -1,0 +1,14 @@
+TOOL_SCHEMA.append({
+    "type": "function",
+    "function": {
+        "name": "list_workspace_files",
+        "description": "List files in the permitted workspace directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
+})
+
+

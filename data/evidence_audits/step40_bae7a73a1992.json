@@ -1,0 +1,20 @@
+{
+  "status": "success",
+  "source_files": 17,
+  "expected_explanations": 8,
+  "actual_explanations": 8,
+  "missing_explanations": 0,
+  "extra_explanations": 0,
+  "unresolved_or_external_calls": 68,
+  "structural_checks_passed": true,
+  "semantic_correctness_proven": false,
+  "errors": [],
+  "notes": [
+    "본 검사는 원본 코드·호출 관계·보고서의 구조적 일치 여부를 확인합니다.",
+    "설명의 자연어 의미, 실제 실행 성공, 모든 동적 호출까지 검증하는 것은 아닙니다.",
+    "검증 대상은 38단계에서 해석된 최상위 함수 간 직접 호출입니다. 전체 코드 설명 범위는 아닙니다."
+  ],
+  "step": 40,
+  "source_commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "step39_report": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\evidence_explanations\\step39_d260ae8bcc74.json"
+}

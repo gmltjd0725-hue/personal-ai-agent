@@ -1,0 +1,150 @@
+{
+  "repository": "gmltjd0725-hue/personal-ai-agent",
+  "branch": "main",
+  "commit_sha": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "tree_sha": "de4d6b6993e112c62a4c3c1bdb974bfa0cc528ff",
+  "snapshot_id": "step36_20261111_042011_b6ffe506",
+  "snapshot_path": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\source_snapshots\\step36_20261111_042011_b6ffe506",
+  "total_python_files": 17,
+  "verified_files": 17,
+  "failed_files": 0,
+  "status": "success",
+  "files": [
+    {
+      "path": "app/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/agent/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/agent/core.py",
+      "status": "verified",
+      "bytes": 3964,
+      "sha256": "2d6daae76b942a46684ad6d4df0ba31ba9ad0eca24ec75929593d85d354ba1eb",
+      "git_blob_sha": "1117666ca3e0eace3d7519962bef7061765101d7",
+      "line_count": 143
+    },
+    {
+      "path": "app/agent/memory_agent.py",
+      "status": "verified",
+      "bytes": 2161,
+      "sha256": "1d8c1b06e49cb54b110de19b7e1acfd70db770843e8d7971db513f88b15c5119",
+      "git_blob_sha": "7732002ef6b32cc05611705cd45f78b73d278dbe",
+      "line_count": 78
+    },
+    {
+      "path": "app/agent/planner.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/main.py",
+      "status": "verified",
+      "bytes": 1386,
+      "sha256": "d845679fb24d2855d0988fc73f967c8c87a2cc67d5c3de0fed6a0d7b9d6ed9be",
+      "git_blob_sha": "78387122285c6d4ef932e7bae0230310da7e7cef",
+      "line_count": 65
+    },
+    {
+      "path": "app/memory/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/memory/database.py",
+      "status": "verified",
+      "bytes": 1557,
+      "sha256": "f9a08bd03ae20583cdd58e49408573cccc4a82f4b7e46fe2763937d65963e072",
+      "git_blob_sha": "9bd93a1ee37719ab63ce45fdca70580a84af5104",
+      "line_count": 54
+    },
+    {
+      "path": "app/model/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/model/ollama_client.py",
+      "status": "verified",
+      "bytes": 523,
+      "sha256": "f278eb482ac6235fdc17613860f405abc7bb60ce52c9b007d6fd51d1084a4c77",
+      "git_blob_sha": "e0830c40bc68ae60c8f9b2d1a77eac067a3b3189",
+      "line_count": 21
+    },
+    {
+      "path": "app/scheduler/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/scheduler/jobs.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/telegram/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/telegram/bot.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/tools/__init__.py",
+      "status": "verified",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0
+    },
+    {
+      "path": "app/tools/file_tools.py",
+      "status": "verified",
+      "bytes": 1242,
+      "sha256": "0087eba1468747c925eb35dc88fa70bcca5c6ab6e21d79ec3ea83f7c8504f719",
+      "git_blob_sha": "c45c5baa6798d723de932bc17dabc653f577dd8f",
+      "line_count": 45
+    },
+    {
+      "path": "app/tools/registry.py",
+      "status": "verified",
+      "bytes": 518,
+      "sha256": "01b4a2b213faed2272e99ca4c0c9ee1992b1b5a3636387d2d5d0514ea6993534",
+      "git_blob_sha": "566a94204bf5d3c903bf1f0fb09ec8e1d5dc87ca",
+      "line_count": 21
+    }
+  ]
+}

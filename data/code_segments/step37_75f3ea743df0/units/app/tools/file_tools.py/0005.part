@@ -1,0 +1,7 @@
+    return sorted(
+        str(path.relative_to(WORKSPACE))
+        for path in WORKSPACE.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    )
+
+

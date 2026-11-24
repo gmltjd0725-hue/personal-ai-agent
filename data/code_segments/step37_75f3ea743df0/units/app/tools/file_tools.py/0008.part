@@ -1,0 +1,3 @@
+    if not filename or not isinstance(filename, str):
+        raise ValueError("Invalid filename")
+

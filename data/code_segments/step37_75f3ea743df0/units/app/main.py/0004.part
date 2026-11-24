@@ -1,0 +1,5 @@
+    return {
+        "message": "Personal AI Agent Server",
+        "status": "running"
+    }
+

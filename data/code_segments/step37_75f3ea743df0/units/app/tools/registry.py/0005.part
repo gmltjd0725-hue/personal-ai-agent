@@ -1,0 +1,2 @@
+    if name in TOOLS:
+        raise ValueError(f"이미 등록된 도구: {name}")

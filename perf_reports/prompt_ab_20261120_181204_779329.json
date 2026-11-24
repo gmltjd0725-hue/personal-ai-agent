@@ -1,0 +1,31 @@
+{
+  "experiment": "AST summary removal plus Korean citation guidance",
+  "same_evidence": true,
+  "evidence_items": 8,
+  "A_prompt_chars": 2876,
+  "B_prompt_chars": 2628,
+  "prompt_chars_saved": 248,
+  "A_seconds": 60.883,
+  "B_seconds": 50.776,
+  "time_saved_seconds": 10.107,
+  "A_citations": {
+    "citations": [],
+    "invalid_citations": [],
+    "citation_missing": true
+  },
+  "B_citations": {
+    "citations": [],
+    "invalid_citations": [],
+    "citation_missing": true
+  },
+  "baseline_status": "success",
+  "baseline_review_status": "attention_required",
+  "decision": "MANUAL_REVIEW_REQUIRED",
+  "B2_checks": {
+    "korean_character_count": 0,
+    "korean_output_heuristic_pass": false,
+    "citation_present": false,
+    "valid_citation_ids_only": true,
+    "semantic_accuracy_verified": false
+  }
+}

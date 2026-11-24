@@ -1,0 +1,12 @@
+    try:
+        answer = await ask_ollama(request.message)
+        return {
+            "model": "qwen2.5:1.5b",
+            "response": answer
+        }
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama 모델에 연결할 수 없습니다."
+        )
+

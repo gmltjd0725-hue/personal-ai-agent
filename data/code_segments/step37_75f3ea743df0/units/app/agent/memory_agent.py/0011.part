@@ -1,0 +1,10 @@
+    task_id = save_task(
+        user_message=user_message,
+        agent_response=result["response"],
+        tool_used=result["tool_used"],
+        tool_result=(
+            str(result["tool_result"])
+            if result["tool_result"] is not None else None
+        )
+    )
+

@@ -1,0 +1,12 @@
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO task_history
+            (user_message, agent_response, tool_used, tool_result)
+            VALUES (?, ?, ?, ?)
+            """,
+            (user_message, agent_response, tool_used, tool_result)
+        )
+        return cursor.lastrowid
+
+

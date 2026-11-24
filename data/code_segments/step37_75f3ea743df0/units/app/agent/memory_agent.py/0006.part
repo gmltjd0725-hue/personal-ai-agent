@@ -1,0 +1,9 @@
+    if history:
+        history_text = "\n".join(
+            f"User: {item['user_message']}\n"
+            f"Agent: {item['agent_response']}"
+            for item in reversed(history)
+        )
+    else:
+        history_text = "No previous tasks."
+

@@ -1,0 +1,535 @@
+﻿==================================================
+FILE: app\main.py
+==================================================
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Personal AI Agent",
+    version="0.1.0"
+)
+
+@app.get("/")
+def root():
+    return {
+        "message": "Personal AI Agent Server",
+        "status": "running"
+    }
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+from pydantic import BaseModel
+from fastapi import HTTPException
+import httpx
+from app.model.ollama_client import ask_ollama
+
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    try:
+        answer = await ask_ollama(request.message)
+        return {
+            "model": "qwen2.5:1.5b",
+            "response": answer
+        }
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama 모델에 연결할 수 없습니다."
+        )
+
+from pydantic import BaseModel
+from fastapi import HTTPException
+import httpx
+from app.model.ollama_client import ask_ollama
+
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    try:
+        answer = await ask_ollama(request.message)
+        return {
+            "model": "qwen2.5:1.5b",
+            "response": answer
+        }
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama 모델에 연결할 수 없습니다."
+        )
+
+==================================================
+FILE: app\agent\core.py
+==================================================
+import httpx
+from app.tools.registry import register_tool, execute_tool
+from app.tools.file_tools import list_workspace_files, read_workspace_file
+
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+MODEL_NAME = "qwen2.5:1.5b"
+
+
+def calculator(a: float, b: float) -> float:
+    return a + b
+
+
+register_tool("calculator", calculator)
+register_tool("list_workspace_files", list_workspace_files)
+register_tool("read_workspace_file", read_workspace_file)
+
+TOOL_SCHEMA = [{
+    "type": "function",
+    "function": {
+        "name": "calculator",
+        "description": "Add two numbers and return the sum.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "a": {"type": "number"},
+                "b": {"type": "number"}
+            },
+            "required": ["a", "b"]
+        }
+    }
+}]
+
+
+TOOL_SCHEMA.append({
+    "type": "function",
+    "function": {
+        "name": "list_workspace_files",
+        "description": "List files in the permitted workspace directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
+})
+
+
+TOOL_SCHEMA.append({
+    "type": "function",
+    "function": {
+        "name": "read_workspace_file",
+        "description": (
+            "Read the contents of a text file inside the permitted workspace. "
+            "Use this when the user asks what a file contains."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "filename": {
+                    "type": "string",
+                    "description": "Relative file path, for example test.txt"
+                }
+            },
+            "required": ["filename"]
+        }
+    }
+})
+
+
+async def run_agent(user_message: str) -> dict:
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI agent. "
+                "For arithmetic requests, call the calculator tool. "
+                "Never invent tool results. "
+                "Answer the user in Korean."
+            )
+        },
+        {"role": "user", "content": user_message}
+    ]
+
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "tools": TOOL_SCHEMA,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        assistant_message = response.json()["message"]
+
+        tool_calls = assistant_message.get("tool_calls", [])
+
+        if not tool_calls:
+            return {
+                "response": assistant_message.get("content", ""),
+                "tool_used": None,
+                "tool_result": None
+            }
+
+        messages.append(assistant_message)
+        executed = []
+
+        for call in tool_calls:
+            function = call["function"]
+            name = function["name"]
+            arguments = function["arguments"]
+
+            if isinstance(arguments, str):
+                arguments = json.loads(arguments)
+
+            result = execute_tool(name, **arguments)
+            executed.append({"name": name, "result": result})
+
+            messages.append({
+                "role": "tool",
+                "tool_name": name,
+                "content": str(result)
+            })
+
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        final_message = response.json()["message"]
+
+    return {
+        "response": final_message.get("content", ""),
+        "tool_used": executed[0]["name"],
+        "tool_result": executed[0]["result"]
+    }
+
+==================================================
+FILE: app\agent\safe_planner.py
+==================================================
+from app.agent.ollama_planner import create_task_plan
+from app.agent.plan_validator import validate_task_plan
+from app.agent.task_plan import PlanStatus, TaskPlan
+
+
+async def create_validated_plan(user_message: str) -> TaskPlan:
+    plan = await create_task_plan(user_message)
+    result = validate_task_plan(plan)
+
+    if not result.valid:
+        plan.status = PlanStatus.NEEDS_CLARIFICATION
+
+        if not plan.clarification_question:
+            plan.clarification_question = (
+                "The plan needs clarification: "
+                + "; ".join(result.errors)
+            )
+
+    return plan
+
+==================================================
+FILE: app\agent\approval_gate.py
+==================================================
+from dataclasses import dataclass
+from app.agent.task_plan import TaskPlan, PlanStatus
+from app.agent.plan_validator import validate_task_plan
+
+
+@dataclass
+class ApprovalResult:
+    approved: bool
+    reason: str
+
+
+def approve_plan(
+    plan: TaskPlan,
+    user_approved: bool,
+) -> ApprovalResult:
+
+    validation = validate_task_plan(plan)
+
+    if not validation.valid:
+        return ApprovalResult(
+            approved=False,
+            reason="Invalid plan: " + "; ".join(validation.errors),
+        )
+
+    if plan.status != PlanStatus.AWAITING_APPROVAL:
+        return ApprovalResult(
+            approved=False,
+            reason="Plan is not awaiting approval",
+        )
+
+    if user_approved is not True:
+        return ApprovalResult(
+            approved=False,
+            reason="User approval was not provided",
+        )
+
+    plan.status = PlanStatus.APPROVED
+
+    return ApprovalResult(
+        approved=True,
+        reason="Plan approved",
+    )
+
+==================================================
+FILE: app\agent\plan_integrity.py
+==================================================
+import hashlib
+import json
+from dataclasses import dataclass
+
+from app.agent.task_plan import TaskPlan, PlanStatus
+from app.agent.plan_validator import validate_task_plan
+
+
+def plan_fingerprint(plan: TaskPlan) -> str:
+    data = {
+        "user_request": plan.user_request,
+        "objective": plan.objective,
+        "steps": [
+            {
+                "step_id": step.step_id,
+                "description": step.description,
+                "tool_name": step.tool_name,
+                "requires_approval": step.requires_approval,
+            }
+            for step in plan.steps
+        ],
+    }
+
+    encoded = json.dumps(
+        data,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+    return hashlib.sha256(encoded).hexdigest()
+
+
+@dataclass(frozen=True)
+class ApprovalRecord:
+    plan_hash: str
+
+
+def create_approval_record(plan: TaskPlan) -> ApprovalRecord:
+    if plan.status != PlanStatus.APPROVED:
+        raise ValueError("Plan has not been approved")
+
+    validation = validate_task_plan(plan)
+    if not validation.valid:
+        raise ValueError("Invalid approved plan")
+
+    return ApprovalRecord(plan_hash=plan_fingerprint(plan))
+
+
+def verify_approved_plan(
+    plan: TaskPlan,
+    record: ApprovalRecord,
+) -> bool:
+    if plan.status != PlanStatus.APPROVED:
+        return False
+
+    if not validate_task_plan(plan).valid:
+        return False
+
+    return plan_fingerprint(plan) == record.plan_hash
+
+==================================================
+FILE: app\agent\guarded_executor.py
+==================================================
+from pathlib import Path
+
+from app.agent.task_plan import TaskPlan
+from app.agent.plan_integrity import (
+    ApprovalRecord,
+    verify_approved_plan,
+)
+
+
+WORKSPACE = (
+    Path(__file__).resolve().parents[2] / "data" / "workspace"
+).resolve()
+
+
+def execute_approved_read(
+    plan: TaskPlan,
+    record: ApprovalRecord,
+    filename: str,
+) -> str:
+    # 1. Verify the approved plan.
+    if not verify_approved_plan(plan, record):
+        raise PermissionError("Unapproved or modified plan")
+
+    # 2. Restrict execution to one approved step.
+    if len(plan.steps) != 1:
+        raise PermissionError("Expected exactly one approved step")
+
+    step = plan.steps[0]
+
+    if (
+        step.tool_name != "read_workspace_file"
+        or not step.requires_approval
+        or step.description != f"Read workspace file: {filename}"
+    ):
+        raise PermissionError("Operation does not match approval")
+
+    # 3. Restrict filename and path.
+    if (
+        not filename
+        or Path(filename).name != filename
+        or filename in (".", "..")
+        or "/" in filename
+        or "\\" in filename
+        or ":" in filename
+    ):
+        raise PermissionError("Invalid filename")
+
+    if not WORKSPACE.is_dir():
+        raise FileNotFoundError("Workspace does not exist")
+
+    target = WORKSPACE / filename
+
+    if target.is_symlink():
+        raise PermissionError("Symlinks are not allowed")
+
+    resolved = target.resolve()
+
+    if resolved.parent != WORKSPACE:
+        raise PermissionError("Path outside workspace")
+
+    if not resolved.is_file():
+        raise FileNotFoundError(filename)
+
+    if resolved.stat().st_size > 1024 * 1024:
+        raise ValueError("File exceeds 1 MiB limit")
+
+    # 4. Execute the approved read-only operation.
+    return resolved.read_text(encoding="utf-8-sig")
+
+==================================================
+FILE: app\agent\tool_dispatcher.py
+==================================================
+from dataclasses import dataclass
+from typing import Any
+
+from app.agent.task_plan import TaskPlan
+from app.agent.plan_integrity import (
+    ApprovalRecord,
+    verify_approved_plan,
+)
+from app.agent.guarded_executor import execute_approved_read
+
+
+@dataclass
+class ToolResult:
+    success: bool
+    tool_name: str
+    output: Any = None
+    error: str | None = None
+
+
+def dispatch_approved_tool(
+    plan: TaskPlan,
+    record: ApprovalRecord,
+    tool_name: str,
+    arguments: dict,
+) -> ToolResult:
+
+    # Reject unapproved or modified plans.
+    if not verify_approved_plan(plan, record):
+        raise PermissionError("Invalid approval or modified plan")
+
+    # This version supports exactly one approved operation.
+    if len(plan.steps) != 1:
+        raise PermissionError("Expected one approved step")
+
+    step = plan.steps[0]
+
+    # The requested tool must match the approved tool.
+    if step.tool_name != tool_name:
+        raise PermissionError("Tool does not match approved plan")
+
+    if not isinstance(arguments, dict):
+        raise ValueError("Arguments must be a dictionary")
+
+    # Explicit tool allowlist.
+    if tool_name == "read_workspace_file":
+        if set(arguments) != {"filename"}:
+            raise PermissionError("Unexpected tool arguments")
+
+        filename = arguments["filename"]
+
+        if not isinstance(filename, str):
+            raise ValueError("Filename must be a string")
+
+        content = execute_approved_read(
+            plan,
+            record,
+            filename,
+        )
+
+        return ToolResult(
+            success=True,
+            tool_name=tool_name,
+            output=content,
+        )
+
+    # All other tools are disabled.
+    raise PermissionError(
+        f"Tool is not permitted: {tool_name}"
+    )
+
+==================================================
+FILE: app\tools\registry.py
+==================================================
+from collections.abc import Callable
+from typing import Any
+
+TOOLS: dict[str, Callable[..., Any]] = {}
+
+
+def register_tool(name: str, func: Callable[..., Any]) -> None:
+    if name in TOOLS:
+        raise ValueError(f"이미 등록된 도구: {name}")
+    TOOLS[name] = func
+
+
+def list_tools() -> list[str]:
+    return list(TOOLS.keys())
+
+
+def execute_tool(name: str, **kwargs: Any) -> Any:
+    if name not in TOOLS:
+        raise ValueError(f"등록되지 않은 도구: {name}")
+
+    return TOOLS[name](**kwargs)
+
+========== GIT STATUS ==========
+?? .myagent/
+?? .specify/
+?? app/agent/approval_gate.py
+?? app/agent/guarded_executor.py
+?? app/agent/human_approval.py
+?? app/agent/ollama_planner.py
+?? app/agent/ollama_planner.py.before_empty_plan_fix.bak
+?? app/agent/ollama_planner.py.before_step5.bak
+?? app/agent/plan_integrity.py
+?? app/agent/plan_validator.py
+?? app/agent/safe_planner.py
+?? app/agent/task_plan.py
+?? app/agent/tool_dispatcher.py
+?? specs/
+?? tests/

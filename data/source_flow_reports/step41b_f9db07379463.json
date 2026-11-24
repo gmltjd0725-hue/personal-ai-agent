@@ -1,0 +1,2921 @@
+{
+  "step": "41-B",
+  "commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "snapshot": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\source_snapshots\\step36_20261111_042011_b6ffe506",
+  "step37_manifest": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\code_segments\\step37_75f3ea743df0\\manifest.json",
+  "source_files_verified": 17,
+  "analyzed_functions": 2,
+  "functions": {
+    "app/agent/core.py": {
+      "function": "run_agent",
+      "definition_line": 70,
+      "end_line": 143,
+      "async": true,
+      "events": [
+        {
+          "kind": "assignment",
+          "line": 71,
+          "end_line": 82,
+          "contexts": [],
+          "targets": [
+            "messages"
+          ],
+          "reads": [
+            "user_message"
+          ],
+          "value": "[{'role': 'system', 'content': 'You are a helpful AI agent. For arithmetic requests, call the calculator tool. Never invent tool results. Answer the user in Korean.'}, {'role': 'user', 'content': user_message}]"
+        },
+        {
+          "kind": "resource_scope",
+          "line": 84,
+          "end_line": 137,
+          "contexts": [],
+          "scope_type": "AsyncWith",
+          "managers": [
+            "httpx.AsyncClient(timeout=120.0)"
+          ]
+        },
+        {
+          "kind": "assignment",
+          "line": 85,
+          "end_line": 94,
+          "contexts": [],
+          "targets": [
+            "response"
+          ],
+          "reads": [
+            "MODEL_NAME",
+            "OLLAMA_URL",
+            "TOOL_SCHEMA",
+            "client",
+            "messages"
+          ],
+          "value": "await client.post(OLLAMA_URL, json={'model': MODEL_NAME, 'messages': messages, 'tools': TOOL_SCHEMA, 'options': {'temperature': 0}, 'stream': False})"
+        },
+        {
+          "kind": "expression",
+          "line": 95,
+          "end_line": 95,
+          "contexts": [],
+          "expression": "response.raise_for_status()"
+        },
+        {
+          "kind": "assignment",
+          "line": 96,
+          "end_line": 96,
+          "contexts": [],
+          "targets": [
+            "assistant_message"
+          ],
+          "reads": [
+            "response"
+          ],
+          "value": "response.json()['message']"
+        },
+        {
+          "kind": "assignment",
+          "line": 98,
+          "end_line": 98,
+          "contexts": [],
+          "targets": [
+            "tool_calls"
+          ],
+          "reads": [
+            "assistant_message"
+          ],
+          "value": "assistant_message.get('tool_calls', [])"
+        },
+        {
+          "kind": "condition",
+          "line": 100,
+          "end_line": 105,
+          "contexts": [],
+          "test": "not tool_calls",
+          "reads": [
+            "tool_calls"
+          ],
+          "has_else": false
+        },
+        {
+          "kind": "return",
+          "line": 101,
+          "end_line": 105,
+          "contexts": [
+            {
+              "line": 100,
+              "condition": "not tool_calls",
+              "branch": "true"
+            }
+          ],
+          "value": "{'response': assistant_message.get('content', ''), 'tool_used': None, 'tool_result': None}",
+          "reads": [
+            "assistant_message"
+          ]
+        },
+        {
+          "kind": "expression",
+          "line": 107,
+          "end_line": 107,
+          "contexts": [],
+          "expression": "messages.append(assistant_message)"
+        },
+        {
+          "kind": "assignment",
+          "line": 108,
+          "end_line": 108,
+          "contexts": [],
+          "targets": [
+            "executed"
+          ],
+          "reads": [],
+          "value": "[]"
+        },
+        {
+          "kind": "loop",
+          "line": 110,
+          "end_line": 125,
+          "contexts": [],
+          "loop_type": "For",
+          "expression": "tool_calls"
+        },
+        {
+          "kind": "assignment",
+          "line": 111,
+          "end_line": 111,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "targets": [
+            "function"
+          ],
+          "reads": [
+            "call"
+          ],
+          "value": "call['function']"
+        },
+        {
+          "kind": "assignment",
+          "line": 112,
+          "end_line": 112,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "targets": [
+            "name"
+          ],
+          "reads": [
+            "function"
+          ],
+          "value": "function['name']"
+        },
+        {
+          "kind": "assignment",
+          "line": 113,
+          "end_line": 113,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "targets": [
+            "arguments"
+          ],
+          "reads": [
+            "function"
+          ],
+          "value": "function['arguments']"
+        },
+        {
+          "kind": "condition",
+          "line": 115,
+          "end_line": 116,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "test": "isinstance(arguments, str)",
+          "reads": [
+            "arguments",
+            "isinstance",
+            "str"
+          ],
+          "has_else": false
+        },
+        {
+          "kind": "assignment",
+          "line": 116,
+          "end_line": 116,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            },
+            {
+              "line": 115,
+              "condition": "isinstance(arguments, str)",
+              "branch": "true"
+            }
+          ],
+          "targets": [
+            "arguments"
+          ],
+          "reads": [
+            "arguments",
+            "json"
+          ],
+          "value": "json.loads(arguments)"
+        },
+        {
+          "kind": "assignment",
+          "line": 118,
+          "end_line": 118,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "targets": [
+            "result"
+          ],
+          "reads": [
+            "arguments",
+            "execute_tool",
+            "name"
+          ],
+          "value": "execute_tool(name, **arguments)"
+        },
+        {
+          "kind": "expression",
+          "line": 119,
+          "end_line": 119,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "expression": "executed.append({'name': name, 'result': result})"
+        },
+        {
+          "kind": "expression",
+          "line": 121,
+          "end_line": 125,
+          "contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "expression": "messages.append({'role': 'tool', 'tool_name': name, 'content': str(result)})"
+        },
+        {
+          "kind": "assignment",
+          "line": 127,
+          "end_line": 135,
+          "contexts": [],
+          "targets": [
+            "response"
+          ],
+          "reads": [
+            "MODEL_NAME",
+            "OLLAMA_URL",
+            "client",
+            "messages"
+          ],
+          "value": "await client.post(OLLAMA_URL, json={'model': MODEL_NAME, 'messages': messages, 'options': {'temperature': 0}, 'stream': False})"
+        },
+        {
+          "kind": "expression",
+          "line": 136,
+          "end_line": 136,
+          "contexts": [],
+          "expression": "response.raise_for_status()"
+        },
+        {
+          "kind": "assignment",
+          "line": 137,
+          "end_line": 137,
+          "contexts": [],
+          "targets": [
+            "final_message"
+          ],
+          "reads": [
+            "response"
+          ],
+          "value": "response.json()['message']"
+        },
+        {
+          "kind": "return",
+          "line": 139,
+          "end_line": 143,
+          "contexts": [],
+          "value": "{'response': final_message.get('content', ''), 'tool_used': executed[0]['name'], 'tool_result': executed[0]['result']}",
+          "reads": [
+            "executed",
+            "final_message"
+          ]
+        }
+      ],
+      "variables": {
+        "MODEL_NAME": {
+          "assignment_lines": [],
+          "read_lines": [
+            88,
+            130
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "MODEL_NAME",
+              "line": 88,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "MODEL_NAME",
+              "line": 130,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "OLLAMA_URL": {
+          "assignment_lines": [],
+          "read_lines": [
+            86,
+            128
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "OLLAMA_URL",
+              "line": 86,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "OLLAMA_URL",
+              "line": 128,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "TOOL_SCHEMA": {
+          "assignment_lines": [],
+          "read_lines": [
+            90
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "TOOL_SCHEMA",
+              "line": 90,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "arguments": {
+          "assignment_lines": [
+            113,
+            116
+          ],
+          "read_lines": [
+            115,
+            116,
+            118
+          ],
+          "definition_events": [
+            {
+              "name": "arguments",
+              "line": 113,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "arguments",
+              "line": 116,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                },
+                {
+                  "line": 115,
+                  "condition": "isinstance(arguments, str)",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "arguments",
+              "line": 115,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "arguments",
+              "line": 116,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                },
+                {
+                  "line": 115,
+                  "condition": "isinstance(arguments, str)",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "arguments",
+              "line": 118,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "assistant_message": {
+          "assignment_lines": [
+            96
+          ],
+          "read_lines": [
+            98,
+            102,
+            107
+          ],
+          "definition_events": [
+            {
+              "name": "assistant_message",
+              "line": 96,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "assistant_message",
+              "line": 98,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "assistant_message",
+              "line": 102,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 100,
+                  "condition": "not tool_calls",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "assistant_message",
+              "line": 107,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "call": {
+          "assignment_lines": [
+            110
+          ],
+          "read_lines": [
+            111
+          ],
+          "definition_events": [
+            {
+              "name": "call",
+              "line": 110,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "call",
+              "line": 111,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "client": {
+          "assignment_lines": [
+            84
+          ],
+          "read_lines": [
+            85,
+            127
+          ],
+          "definition_events": [
+            {
+              "name": "client",
+              "line": 84,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "client",
+              "line": 85,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "client",
+              "line": 127,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "execute_tool": {
+          "assignment_lines": [],
+          "read_lines": [
+            118
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "execute_tool",
+              "line": 118,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "executed": {
+          "assignment_lines": [
+            108
+          ],
+          "read_lines": [
+            119,
+            141,
+            142
+          ],
+          "definition_events": [
+            {
+              "name": "executed",
+              "line": 108,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "executed",
+              "line": 119,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "executed",
+              "line": 141,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "executed",
+              "line": 142,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "final_message": {
+          "assignment_lines": [
+            137
+          ],
+          "read_lines": [
+            140
+          ],
+          "definition_events": [
+            {
+              "name": "final_message",
+              "line": 137,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "final_message",
+              "line": 140,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "function": {
+          "assignment_lines": [
+            111
+          ],
+          "read_lines": [
+            112,
+            113
+          ],
+          "definition_events": [
+            {
+              "name": "function",
+              "line": 111,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "function",
+              "line": 112,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "function",
+              "line": 113,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "httpx": {
+          "assignment_lines": [],
+          "read_lines": [
+            84
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "httpx",
+              "line": 84,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "isinstance": {
+          "assignment_lines": [],
+          "read_lines": [
+            115
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "isinstance",
+              "line": 115,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "json": {
+          "assignment_lines": [],
+          "read_lines": [
+            116
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "json",
+              "line": 116,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                },
+                {
+                  "line": 115,
+                  "condition": "isinstance(arguments, str)",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "messages": {
+          "assignment_lines": [
+            71
+          ],
+          "read_lines": [
+            89,
+            107,
+            121,
+            131
+          ],
+          "definition_events": [
+            {
+              "name": "messages",
+              "line": 71,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "messages",
+              "line": 89,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "messages",
+              "line": 107,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "messages",
+              "line": 121,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "messages",
+              "line": 131,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "name": {
+          "assignment_lines": [
+            112
+          ],
+          "read_lines": [
+            118,
+            119,
+            123
+          ],
+          "definition_events": [
+            {
+              "name": "name",
+              "line": 112,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "name",
+              "line": 118,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "name",
+              "line": 119,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "name",
+              "line": 123,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "response": {
+          "assignment_lines": [
+            85,
+            127
+          ],
+          "read_lines": [
+            95,
+            96,
+            136,
+            137
+          ],
+          "definition_events": [
+            {
+              "name": "response",
+              "line": 85,
+              "source": "assignment",
+              "contexts": []
+            },
+            {
+              "name": "response",
+              "line": 127,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "response",
+              "line": 95,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "response",
+              "line": 96,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "response",
+              "line": 136,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "response",
+              "line": 137,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "result": {
+          "assignment_lines": [
+            118
+          ],
+          "read_lines": [
+            119,
+            124
+          ],
+          "definition_events": [
+            {
+              "name": "result",
+              "line": 118,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "result",
+              "line": 119,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "result",
+              "line": 124,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "str": {
+          "assignment_lines": [],
+          "read_lines": [
+            115,
+            124
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "str",
+              "line": 115,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            },
+            {
+              "name": "str",
+              "line": 124,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 110,
+                  "condition": "tool_calls",
+                  "branch": "loop_body"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "tool_calls": {
+          "assignment_lines": [
+            98
+          ],
+          "read_lines": [
+            100,
+            110
+          ],
+          "definition_events": [
+            {
+              "name": "tool_calls",
+              "line": 98,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "tool_calls",
+              "line": 100,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "tool_calls",
+              "line": 110,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "user_message": {
+          "assignment_lines": [
+            70
+          ],
+          "read_lines": [
+            81
+          ],
+          "definition_events": [
+            {
+              "name": "user_message",
+              "line": 70,
+              "source": "parameter",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "user_message",
+              "line": 81,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        }
+      },
+      "flow_links": [
+        {
+          "variable": "MODEL_NAME",
+          "read_line": 88,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "MODEL_NAME",
+          "read_line": 130,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "OLLAMA_URL",
+          "read_line": 86,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "OLLAMA_URL",
+          "read_line": 128,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "TOOL_SCHEMA",
+          "read_line": 90,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "arguments",
+          "read_line": 115,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            113
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "arguments",
+          "read_line": 116,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            },
+            {
+              "line": 115,
+              "condition": "isinstance(arguments, str)",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            113,
+            116
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "arguments",
+          "read_line": 118,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            113,
+            116
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "assistant_message",
+          "read_line": 98,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            96
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "assistant_message",
+          "read_line": 102,
+          "read_contexts": [
+            {
+              "line": 100,
+              "condition": "not tool_calls",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            96
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "assistant_message",
+          "read_line": 107,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            96
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "call",
+          "read_line": 111,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            110
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "client",
+          "read_line": 85,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            84
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "client",
+          "read_line": 127,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            84
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "execute_tool",
+          "read_line": 118,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "executed",
+          "read_line": 119,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            108
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "executed",
+          "read_line": 141,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            108
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "executed",
+          "read_line": 142,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            108
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "final_message",
+          "read_line": 140,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            137
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "function",
+          "read_line": 112,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            111
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "function",
+          "read_line": 113,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            111
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "httpx",
+          "read_line": 84,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "isinstance",
+          "read_line": 115,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "json",
+          "read_line": 116,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            },
+            {
+              "line": 115,
+              "condition": "isinstance(arguments, str)",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "messages",
+          "read_line": 89,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            71
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "messages",
+          "read_line": 107,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            71
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "messages",
+          "read_line": 121,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            71
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "messages",
+          "read_line": 131,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            71
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "name",
+          "read_line": 118,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            112
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "name",
+          "read_line": 119,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            112
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "name",
+          "read_line": 123,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            112
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 95,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            85
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 96,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            85
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 136,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            85,
+            127
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 137,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            85,
+            127
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 119,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            118
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 124,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [
+            118
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "str",
+          "read_line": 115,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "str",
+          "read_line": 124,
+          "read_contexts": [
+            {
+              "line": 110,
+              "condition": "tool_calls",
+              "branch": "loop_body"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "tool_calls",
+          "read_line": 100,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            98
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "tool_calls",
+          "read_line": 110,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            98
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "user_message",
+          "read_line": 81,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            70
+          ],
+          "status": "possible_static_sources"
+        }
+      ],
+      "explicit_raises": 0,
+      "try_blocks": 0,
+      "scope": "lexical AST analysis"
+    },
+    "app/agent/memory_agent.py": {
+      "function": "run_agent_with_memory",
+      "definition_line": 14,
+      "end_line": 78,
+      "async": true,
+      "events": [
+        {
+          "kind": "assignment",
+          "line": 15,
+          "end_line": 15,
+          "contexts": [],
+          "targets": [
+            "history"
+          ],
+          "reads": [
+            "get_recent_tasks"
+          ],
+          "value": "get_recent_tasks(limit=5)"
+        },
+        {
+          "kind": "condition",
+          "line": 17,
+          "end_line": 24,
+          "contexts": [],
+          "test": "history",
+          "reads": [
+            "history"
+          ],
+          "has_else": true
+        },
+        {
+          "kind": "assignment",
+          "line": 18,
+          "end_line": 22,
+          "contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "true"
+            }
+          ],
+          "targets": [
+            "history_text"
+          ],
+          "reads": [
+            "history",
+            "item",
+            "reversed"
+          ],
+          "value": "'\\n'.join((f\"User: {item['user_message']}\\nAgent: {item['agent_response']}\" for item in reversed(history)))"
+        },
+        {
+          "kind": "assignment",
+          "line": 24,
+          "end_line": 24,
+          "contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "false"
+            }
+          ],
+          "targets": [
+            "history_text"
+          ],
+          "reads": [],
+          "value": "'No previous tasks.'"
+        },
+        {
+          "kind": "assignment",
+          "line": 26,
+          "end_line": 32,
+          "contexts": [],
+          "targets": [
+            "memory_request"
+          ],
+          "reads": [
+            "history_text",
+            "user_message"
+          ],
+          "value": "f\"Answer the user's question using previous task records when relevant. Do not invent missing history. Respond in Korean.\\n\\nPrevious tasks:\\n{history_text}\\n\\nCurrent user question:\\n{user_message}\""
+        },
+        {
+          "kind": "assignment",
+          "line": 35,
+          "end_line": 38,
+          "contexts": [],
+          "targets": [
+            "memory_keywords"
+          ],
+          "reads": [],
+          "value": "('previous', 'before', 'last time', 'remember', '이전', '지난', '기억', '과거')"
+        },
+        {
+          "kind": "assignment",
+          "line": 40,
+          "end_line": 43,
+          "contexts": [],
+          "targets": [
+            "is_memory_question"
+          ],
+          "reads": [
+            "any",
+            "keyword",
+            "memory_keywords",
+            "user_message"
+          ],
+          "value": "any((keyword in user_message.lower() for keyword in memory_keywords))"
+        },
+        {
+          "kind": "condition",
+          "line": 45,
+          "end_line": 66,
+          "contexts": [],
+          "test": "is_memory_question",
+          "reads": [
+            "is_memory_question"
+          ],
+          "has_else": true
+        },
+        {
+          "kind": "resource_scope",
+          "line": 46,
+          "end_line": 58,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "scope_type": "AsyncWith",
+          "managers": [
+            "httpx.AsyncClient(timeout=120.0)"
+          ]
+        },
+        {
+          "kind": "assignment",
+          "line": 47,
+          "end_line": 56,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "targets": [
+            "response"
+          ],
+          "reads": [
+            "MODEL_NAME",
+            "OLLAMA_URL",
+            "client",
+            "memory_request"
+          ],
+          "value": "await client.post(OLLAMA_URL, json={'model': MODEL_NAME, 'messages': [{'role': 'user', 'content': memory_request}], 'stream': False})"
+        },
+        {
+          "kind": "expression",
+          "line": 57,
+          "end_line": 57,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "expression": "response.raise_for_status()"
+        },
+        {
+          "kind": "assignment",
+          "line": 58,
+          "end_line": 58,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "targets": [
+            "answer"
+          ],
+          "reads": [
+            "response"
+          ],
+          "value": "response.json()['message']['content']"
+        },
+        {
+          "kind": "assignment",
+          "line": 60,
+          "end_line": 64,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "targets": [
+            "result"
+          ],
+          "reads": [
+            "answer"
+          ],
+          "value": "{'response': answer, 'tool_used': None, 'tool_result': None}"
+        },
+        {
+          "kind": "assignment",
+          "line": 66,
+          "end_line": 66,
+          "contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "false"
+            }
+          ],
+          "targets": [
+            "result"
+          ],
+          "reads": [
+            "run_agent",
+            "user_message"
+          ],
+          "value": "await run_agent(user_message)"
+        },
+        {
+          "kind": "assignment",
+          "line": 68,
+          "end_line": 76,
+          "contexts": [],
+          "targets": [
+            "task_id"
+          ],
+          "reads": [
+            "result",
+            "save_task",
+            "str",
+            "user_message"
+          ],
+          "value": "save_task(user_message=user_message, agent_response=result['response'], tool_used=result['tool_used'], tool_result=str(result['tool_result']) if result['tool_result'] is not None else None)"
+        },
+        {
+          "kind": "return",
+          "line": 78,
+          "end_line": 78,
+          "contexts": [],
+          "value": "{**result, 'task_id': task_id}",
+          "reads": [
+            "result",
+            "task_id"
+          ]
+        }
+      ],
+      "variables": {
+        "MODEL_NAME": {
+          "assignment_lines": [],
+          "read_lines": [
+            50
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "MODEL_NAME",
+              "line": 50,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "OLLAMA_URL": {
+          "assignment_lines": [],
+          "read_lines": [
+            48
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "OLLAMA_URL",
+              "line": 48,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "answer": {
+          "assignment_lines": [
+            58
+          ],
+          "read_lines": [
+            61
+          ],
+          "definition_events": [
+            {
+              "name": "answer",
+              "line": 58,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "answer",
+              "line": 61,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "any": {
+          "assignment_lines": [],
+          "read_lines": [
+            40
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "any",
+              "line": 40,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "client": {
+          "assignment_lines": [
+            46
+          ],
+          "read_lines": [
+            47
+          ],
+          "definition_events": [
+            {
+              "name": "client",
+              "line": 46,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "client",
+              "line": 47,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "get_recent_tasks": {
+          "assignment_lines": [],
+          "read_lines": [
+            15
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "get_recent_tasks",
+              "line": 15,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "history": {
+          "assignment_lines": [
+            15
+          ],
+          "read_lines": [
+            17,
+            21
+          ],
+          "definition_events": [
+            {
+              "name": "history",
+              "line": 15,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "history",
+              "line": 17,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "history",
+              "line": 21,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "history_text": {
+          "assignment_lines": [
+            18,
+            24
+          ],
+          "read_lines": [
+            30
+          ],
+          "definition_events": [
+            {
+              "name": "history_text",
+              "line": 18,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "history_text",
+              "line": 24,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "false"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "history_text",
+              "line": 30,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "httpx": {
+          "assignment_lines": [],
+          "read_lines": [
+            46
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "httpx",
+              "line": 46,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "is_memory_question": {
+          "assignment_lines": [
+            40
+          ],
+          "read_lines": [
+            45
+          ],
+          "definition_events": [
+            {
+              "name": "is_memory_question",
+              "line": 40,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "is_memory_question",
+              "line": 45,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "item": {
+          "assignment_lines": [
+            21
+          ],
+          "read_lines": [
+            19,
+            20
+          ],
+          "definition_events": [
+            {
+              "name": "item",
+              "line": 21,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "item",
+              "line": 19,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "item",
+              "line": 20,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "keyword": {
+          "assignment_lines": [
+            42
+          ],
+          "read_lines": [
+            41
+          ],
+          "definition_events": [
+            {
+              "name": "keyword",
+              "line": 42,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "keyword",
+              "line": 41,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "memory_keywords": {
+          "assignment_lines": [
+            35
+          ],
+          "read_lines": [
+            42
+          ],
+          "definition_events": [
+            {
+              "name": "memory_keywords",
+              "line": 35,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "memory_keywords",
+              "line": 42,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "memory_request": {
+          "assignment_lines": [
+            26
+          ],
+          "read_lines": [
+            52
+          ],
+          "definition_events": [
+            {
+              "name": "memory_request",
+              "line": 26,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "memory_request",
+              "line": 52,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "response": {
+          "assignment_lines": [
+            47
+          ],
+          "read_lines": [
+            57,
+            58
+          ],
+          "definition_events": [
+            {
+              "name": "response",
+              "line": 47,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "response",
+              "line": 57,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "response",
+              "line": 58,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "result": {
+          "assignment_lines": [
+            60,
+            66
+          ],
+          "read_lines": [
+            70,
+            71,
+            73,
+            74,
+            78
+          ],
+          "definition_events": [
+            {
+              "name": "result",
+              "line": 60,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "true"
+                }
+              ]
+            },
+            {
+              "name": "result",
+              "line": 66,
+              "source": "assignment",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "false"
+                }
+              ]
+            }
+          ],
+          "read_events": [
+            {
+              "name": "result",
+              "line": 70,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "result",
+              "line": 71,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "result",
+              "line": 74,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "result",
+              "line": 73,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "result",
+              "line": 78,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "reversed": {
+          "assignment_lines": [],
+          "read_lines": [
+            21
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "reversed",
+              "line": 21,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 17,
+                  "condition": "history",
+                  "branch": "true"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "run_agent": {
+          "assignment_lines": [],
+          "read_lines": [
+            66
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "run_agent",
+              "line": 66,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "false"
+                }
+              ]
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "save_task": {
+          "assignment_lines": [],
+          "read_lines": [
+            68
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "save_task",
+              "line": 68,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "str": {
+          "assignment_lines": [],
+          "read_lines": [
+            73
+          ],
+          "definition_events": [],
+          "read_events": [
+            {
+              "name": "str",
+              "line": 73,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "task_id": {
+          "assignment_lines": [
+            68
+          ],
+          "read_lines": [
+            78
+          ],
+          "definition_events": [
+            {
+              "name": "task_id",
+              "line": 68,
+              "source": "assignment",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "task_id",
+              "line": 78,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        },
+        "user_message": {
+          "assignment_lines": [
+            14
+          ],
+          "read_lines": [
+            31,
+            41,
+            66,
+            69
+          ],
+          "definition_events": [
+            {
+              "name": "user_message",
+              "line": 14,
+              "source": "parameter",
+              "contexts": []
+            }
+          ],
+          "read_events": [
+            {
+              "name": "user_message",
+              "line": 31,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "user_message",
+              "line": 41,
+              "source": "expression",
+              "contexts": []
+            },
+            {
+              "name": "user_message",
+              "line": 66,
+              "source": "expression",
+              "contexts": [
+                {
+                  "line": 45,
+                  "condition": "is_memory_question",
+                  "branch": "false"
+                }
+              ]
+            },
+            {
+              "name": "user_message",
+              "line": 69,
+              "source": "expression",
+              "contexts": []
+            }
+          ],
+          "note": "정적 구문 위치. 모든 실행 경로에서의 실제 값 또는 출처를 증명하지 않음."
+        }
+      },
+      "flow_links": [
+        {
+          "variable": "MODEL_NAME",
+          "read_line": 50,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "OLLAMA_URL",
+          "read_line": 48,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "answer",
+          "read_line": 61,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            58
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "any",
+          "read_line": 40,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "client",
+          "read_line": 47,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            46
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "get_recent_tasks",
+          "read_line": 15,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "history",
+          "read_line": 17,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            15
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "history",
+          "read_line": 21,
+          "read_contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            15
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "history_text",
+          "read_line": 30,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            18,
+            24
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "httpx",
+          "read_line": 46,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "is_memory_question",
+          "read_line": 45,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            40
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "item",
+          "read_line": 19,
+          "read_contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "item",
+          "read_line": 20,
+          "read_contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "keyword",
+          "read_line": 41,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "memory_keywords",
+          "read_line": 42,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            35
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "memory_request",
+          "read_line": 52,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            26
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 57,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            47
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "response",
+          "read_line": 58,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [
+            47
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 70,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            60,
+            66
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 71,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            60,
+            66
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 74,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            60,
+            66
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 73,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            60,
+            66
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "result",
+          "read_line": 78,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            60,
+            66
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "reversed",
+          "read_line": 21,
+          "read_contexts": [
+            {
+              "line": 17,
+              "condition": "history",
+              "branch": "true"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "run_agent",
+          "read_line": 66,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "false"
+            }
+          ],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "save_task",
+          "read_line": 68,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "str",
+          "read_line": 73,
+          "read_contexts": [],
+          "possible_definition_lines": [],
+          "status": "source_unresolved"
+        },
+        {
+          "variable": "task_id",
+          "read_line": 78,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            68
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "user_message",
+          "read_line": 31,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            14
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "user_message",
+          "read_line": 41,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            14
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "user_message",
+          "read_line": 66,
+          "read_contexts": [
+            {
+              "line": 45,
+              "condition": "is_memory_question",
+              "branch": "false"
+            }
+          ],
+          "possible_definition_lines": [
+            14
+          ],
+          "status": "possible_static_sources"
+        },
+        {
+          "variable": "user_message",
+          "read_line": 69,
+          "read_contexts": [],
+          "possible_definition_lines": [
+            14
+          ],
+          "status": "possible_static_sources"
+        }
+      ],
+      "explicit_raises": 0,
+      "try_blocks": 0,
+      "scope": "lexical AST analysis"
+    }
+  },
+  "status": "success",
+  "limitations": [
+    "지정된 두 최상위 함수의 구문만 분석",
+    "모든 분기 조건의 실제 참·거짓은 미확인",
+    "동적 호출 대상과 런타임 예외는 미확인",
+    "전체 CFG 및 값의 도달 정의 분석은 미구현",
+    "일부 표현식·복합 대입의 변수 사용 수집은 제한적"
+  ]
+}

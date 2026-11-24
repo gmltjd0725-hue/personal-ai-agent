@@ -1,0 +1,3 @@
+    if any(part == ".." for part in Path(filename).parts):
+        raise ValueError("Parent traversal is not allowed")
+

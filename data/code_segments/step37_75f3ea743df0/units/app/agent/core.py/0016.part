@@ -1,0 +1,55 @@
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "tools": TOOL_SCHEMA,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        assistant_message = response.json()["message"]
+
+        tool_calls = assistant_message.get("tool_calls", [])
+
+        if not tool_calls:
+            return {
+                "response": assistant_message.get("content", ""),
+                "tool_used": None,
+                "tool_result": None
+            }
+
+        messages.append(assistant_message)
+        executed = []
+
+        for call in tool_calls:
+            function = call["function"]
+            name = function["name"]
+            arguments = function["arguments"]
+
+            if isinstance(arguments, str):
+                arguments = json.loads(arguments)
+
+            result = execute_tool(name, **arguments)
+            executed.append({"name": name, "result": result})
+
+            messages.append({
+                "role": "tool",
+                "tool_name": name,
+                "content": str(result)
+            })
+
+        response = await client.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": messages,
+                "options": {"temperature": 0},
+                "stream": False
+            }
+        )
+        response.raise_for_status()
+        final_message = response.json()["message"]
+

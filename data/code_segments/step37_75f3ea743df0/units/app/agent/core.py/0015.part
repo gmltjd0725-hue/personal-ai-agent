@@ -1,0 +1,13 @@
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI agent. "
+                "For arithmetic requests, call the calculator tool. "
+                "Never invent tool results. "
+                "Answer the user in Korean."
+            )
+        },
+        {"role": "user", "content": user_message}
+    ]
+

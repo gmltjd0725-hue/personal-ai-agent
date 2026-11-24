@@ -1,0 +1,177 @@
+{
+  "step": 39,
+  "commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "source_files": 17,
+  "step37_manifest": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\code_segments\\step37_75f3ea743df0\\manifest.json",
+  "step38_report": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\call_graphs\\step38_64aaeb780e75.json",
+  "resolved_calls": 8,
+  "unresolved_calls": 68,
+  "entries": [
+    {
+      "caller": "app.agent.core.run_agent",
+      "target": "app.tools.registry.execute_tool",
+      "caller_file": "app/agent/core.py",
+      "target_file": "app/tools/registry.py",
+      "definition_line": 17,
+      "call_line": 118,
+      "code": " 118              result = execute_tool(name, **arguments)",
+      "explanation": {
+        "caller": "`run_agent()`에서 `execute_tool()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `name`, `**=arguments`.",
+        "receiver": "호출식이 `result`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        119,
+        124
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "target": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/agent/memory_agent.py",
+      "target_file": "app/memory/database.py",
+      "definition_line": 38,
+      "call_line": 15,
+      "code": "  15      history = get_recent_tasks(limit=5)",
+      "explanation": {
+        "caller": "`run_agent_with_memory()`에서 `get_recent_tasks()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `limit=5`.",
+        "receiver": "호출식이 `history`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        17,
+        21
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "target": "app.agent.core.run_agent",
+      "caller_file": "app/agent/memory_agent.py",
+      "target_file": "app/agent/core.py",
+      "definition_line": 70,
+      "call_line": 66,
+      "code": "  66          result = await run_agent(user_message)",
+      "explanation": {
+        "caller": "`run_agent_with_memory()`에서 `run_agent()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `user_message`.",
+        "receiver": "호출식이 `result`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "45줄의 `is_memory_question` 조건이 거짓인 분기에 포함됩니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        70,
+        71,
+        73,
+        74,
+        78
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "target": "app.memory.database.save_task",
+      "caller_file": "app/agent/memory_agent.py",
+      "target_file": "app/memory/database.py",
+      "definition_line": 23,
+      "call_line": 68,
+      "code": "  68      task_id = save_task(\n  69          user_message=user_message,\n  70          agent_response=result[\"response\"],\n  71          tool_used=result[\"tool_used\"],\n  72          tool_result=(\n  73              str(result[\"tool_result\"])\n  74              if result[\"tool_result\"] is not None else None\n  75          )\n  76      )",
+      "explanation": {
+        "caller": "`run_agent_with_memory()`에서 `save_task()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `user_message=user_message`, `agent_response=result['response']`, `tool_used=result['tool_used']`, `tool_result=str(result['tool_result']) if result['tool_result'] is not None else None`.",
+        "receiver": "호출식이 `task_id`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        78
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.main.chat",
+      "target": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/main.py",
+      "target_file": "app/model/ollama_client.py",
+      "definition_line": 7,
+      "call_line": 32,
+      "code": "  32          answer = await ask_ollama(request.message)",
+      "explanation": {
+        "caller": "`chat()`에서 `ask_ollama()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `request.message`.",
+        "receiver": "호출식이 `answer`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        35,
+        59
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.main.chat",
+      "target": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/main.py",
+      "target_file": "app/model/ollama_client.py",
+      "definition_line": 7,
+      "call_line": 56,
+      "code": "  56          answer = await ask_ollama(request.message)",
+      "explanation": {
+        "caller": "`chat()`에서 `ask_ollama()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: `request.message`.",
+        "receiver": "호출식이 `answer`에 값을 대입하는 구문 안에 있습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [
+        59
+      ],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.memory.database.save_task",
+      "target": "app.memory.database.initialize_database",
+      "caller_file": "app/memory/database.py",
+      "target_file": "app/memory/database.py",
+      "definition_line": 7,
+      "call_line": 24,
+      "code": "  24      initialize_database()",
+      "explanation": {
+        "caller": "`save_task()`에서 `initialize_database()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: 위치·키워드 인자 없음.",
+        "receiver": "호출 결과를 특정 변수에 저장한다는 사실은 이 기록만으로 확인되지 않았습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [],
+      "verification": "static_source_evidence"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "target": "app.memory.database.initialize_database",
+      "caller_file": "app/memory/database.py",
+      "target_file": "app/memory/database.py",
+      "definition_line": 7,
+      "call_line": 39,
+      "code": "  39      initialize_database()",
+      "explanation": {
+        "caller": "`get_recent_tasks()`에서 `initialize_database()`를 호출하는 코드가 존재합니다.",
+        "inputs": "전달 코드에 표시된 인자: 위치·키워드 인자 없음.",
+        "receiver": "호출 결과를 특정 변수에 저장한다는 사실은 이 기록만으로 확인되지 않았습니다.",
+        "branch": "정적 분석에서 기록된 if 분기 조건이 없습니다.",
+        "caution": "이는 정적 코드 구조에 관한 설명이며, 실제 실행 여부나 외부 함수의 실행 성공을 증명하지 않습니다."
+      },
+      "later_variable_use_lines": [],
+      "verification": "static_source_evidence"
+    }
+  ],
+  "status": "success",
+  "scope": "verified top-level direct calls only",
+  "created_at": "2026-11-11T04:30:51.856944+00:00"
+}

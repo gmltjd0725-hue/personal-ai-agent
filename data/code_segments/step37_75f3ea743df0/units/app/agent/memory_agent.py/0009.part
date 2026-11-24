@@ -1,0 +1,5 @@
+    is_memory_question = any(
+        keyword in user_message.lower()
+        for keyword in memory_keywords
+    )
+

@@ -1,0 +1,3 @@
+TOOLS: dict[str, Callable[..., Any]] = {}
+
+

@@ -1,0 +1,1193 @@
+{
+  "step": 38,
+  "source_commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "step37_manifest": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\code_segments\\step37_75f3ea743df0\\manifest.json",
+  "verified_source_files": 17,
+  "status": "success",
+  "functions": 15,
+  "resolved_calls": [
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 118,
+      "expression": "execute_tool",
+      "arguments": [
+        "name"
+      ],
+      "keyword_arguments": {
+        "**": "arguments"
+      },
+      "received_in": "result",
+      "conditional_context": [],
+      "target": "app.tools.registry.execute_tool",
+      "resolution": "static_direct",
+      "target_file": "app/tools/registry.py",
+      "target_definition_line": 17
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 15,
+      "expression": "get_recent_tasks",
+      "arguments": [],
+      "keyword_arguments": {
+        "limit": "5"
+      },
+      "received_in": "history",
+      "conditional_context": [],
+      "target": "app.memory.database.get_recent_tasks",
+      "resolution": "static_direct",
+      "target_file": "app/memory/database.py",
+      "target_definition_line": 38
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 66,
+      "expression": "run_agent",
+      "arguments": [
+        "user_message"
+      ],
+      "keyword_arguments": {},
+      "received_in": "result",
+      "conditional_context": [
+        {
+          "line": 45,
+          "condition": "is_memory_question",
+          "branch": "false"
+        }
+      ],
+      "target": "app.agent.core.run_agent",
+      "resolution": "static_direct",
+      "target_file": "app/agent/core.py",
+      "target_definition_line": 70
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 68,
+      "expression": "save_task",
+      "arguments": [],
+      "keyword_arguments": {
+        "user_message": "user_message",
+        "agent_response": "result['response']",
+        "tool_used": "result['tool_used']",
+        "tool_result": "str(result['tool_result']) if result['tool_result'] is not None else None"
+      },
+      "received_in": "task_id",
+      "conditional_context": [],
+      "target": "app.memory.database.save_task",
+      "resolution": "static_direct",
+      "target_file": "app/memory/database.py",
+      "target_definition_line": 23
+    },
+    {
+      "caller": "app.main.chat",
+      "caller_file": "app/main.py",
+      "call_line": 32,
+      "expression": "ask_ollama",
+      "arguments": [
+        "request.message"
+      ],
+      "keyword_arguments": {},
+      "received_in": "answer",
+      "conditional_context": [],
+      "target": "app.model.ollama_client.ask_ollama",
+      "resolution": "static_direct",
+      "target_file": "app/model/ollama_client.py",
+      "target_definition_line": 7
+    },
+    {
+      "caller": "app.main.chat",
+      "caller_file": "app/main.py",
+      "call_line": 56,
+      "expression": "ask_ollama",
+      "arguments": [
+        "request.message"
+      ],
+      "keyword_arguments": {},
+      "received_in": "answer",
+      "conditional_context": [],
+      "target": "app.model.ollama_client.ask_ollama",
+      "resolution": "static_direct",
+      "target_file": "app/model/ollama_client.py",
+      "target_definition_line": 7
+    },
+    {
+      "caller": "app.memory.database.save_task",
+      "caller_file": "app/memory/database.py",
+      "call_line": 24,
+      "expression": "initialize_database",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": "app.memory.database.initialize_database",
+      "resolution": "static_direct",
+      "target_file": "app/memory/database.py",
+      "target_definition_line": 7
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 39,
+      "expression": "initialize_database",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": "app.memory.database.initialize_database",
+      "resolution": "static_direct",
+      "target_file": "app/memory/database.py",
+      "target_definition_line": 7
+    }
+  ],
+  "other_calls": [
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 84,
+      "expression": "httpx.AsyncClient",
+      "arguments": [],
+      "keyword_arguments": {
+        "timeout": "120.0"
+      },
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 85,
+      "expression": "client.post",
+      "arguments": [
+        "OLLAMA_URL"
+      ],
+      "keyword_arguments": {
+        "json": "{'model': MODEL_NAME, 'messages': messages, 'tools': TOOL_SCHEMA, 'options': {'temperature': 0}, 'stream': False}"
+      },
+      "received_in": "response",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 95,
+      "expression": "response.raise_for_status",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 96,
+      "expression": "response.json",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "assistant_message",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 98,
+      "expression": "assistant_message.get",
+      "arguments": [
+        "'tool_calls'",
+        "[]"
+      ],
+      "keyword_arguments": {},
+      "received_in": "tool_calls",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 102,
+      "expression": "assistant_message.get",
+      "arguments": [
+        "'content'",
+        "''"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [
+        {
+          "line": 100,
+          "condition": "not tool_calls",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 107,
+      "expression": "messages.append",
+      "arguments": [
+        "assistant_message"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 115,
+      "expression": "isinstance",
+      "arguments": [
+        "arguments",
+        "str"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 116,
+      "expression": "json.loads",
+      "arguments": [
+        "arguments"
+      ],
+      "keyword_arguments": {},
+      "received_in": "arguments",
+      "conditional_context": [
+        {
+          "line": 115,
+          "condition": "isinstance(arguments, str)",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 119,
+      "expression": "executed.append",
+      "arguments": [
+        "{'name': name, 'result': result}"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 121,
+      "expression": "messages.append",
+      "arguments": [
+        "{'role': 'tool', 'tool_name': name, 'content': str(result)}"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 124,
+      "expression": "str",
+      "arguments": [
+        "result"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 127,
+      "expression": "client.post",
+      "arguments": [
+        "OLLAMA_URL"
+      ],
+      "keyword_arguments": {
+        "json": "{'model': MODEL_NAME, 'messages': messages, 'options': {'temperature': 0}, 'stream': False}"
+      },
+      "received_in": "response",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 136,
+      "expression": "response.raise_for_status",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 137,
+      "expression": "response.json",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "final_message",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.core.run_agent",
+      "caller_file": "app/agent/core.py",
+      "call_line": 140,
+      "expression": "final_message.get",
+      "arguments": [
+        "'content'",
+        "''"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 18,
+      "expression": "join",
+      "arguments": [
+        "(f\"User: {item['user_message']}\\nAgent: {item['agent_response']}\" for item in reversed(history))"
+      ],
+      "keyword_arguments": {},
+      "received_in": "history_text",
+      "conditional_context": [
+        {
+          "line": 17,
+          "condition": "history",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 21,
+      "expression": "reversed",
+      "arguments": [
+        "history"
+      ],
+      "keyword_arguments": {},
+      "received_in": "history_text",
+      "conditional_context": [
+        {
+          "line": 17,
+          "condition": "history",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 40,
+      "expression": "any",
+      "arguments": [
+        "(keyword in user_message.lower() for keyword in memory_keywords)"
+      ],
+      "keyword_arguments": {},
+      "received_in": "is_memory_question",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 41,
+      "expression": "user_message.lower",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "is_memory_question",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 46,
+      "expression": "httpx.AsyncClient",
+      "arguments": [],
+      "keyword_arguments": {
+        "timeout": "120.0"
+      },
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 45,
+          "condition": "is_memory_question",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 47,
+      "expression": "client.post",
+      "arguments": [
+        "OLLAMA_URL"
+      ],
+      "keyword_arguments": {
+        "json": "{'model': MODEL_NAME, 'messages': [{'role': 'user', 'content': memory_request}], 'stream': False}"
+      },
+      "received_in": "response",
+      "conditional_context": [
+        {
+          "line": 45,
+          "condition": "is_memory_question",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 57,
+      "expression": "response.raise_for_status",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 45,
+          "condition": "is_memory_question",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 58,
+      "expression": "response.json",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "answer",
+      "conditional_context": [
+        {
+          "line": 45,
+          "condition": "is_memory_question",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.agent.memory_agent.run_agent_with_memory",
+      "caller_file": "app/agent/memory_agent.py",
+      "call_line": 73,
+      "expression": "str",
+      "arguments": [
+        "result['tool_result']"
+      ],
+      "keyword_arguments": {},
+      "received_in": "task_id",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.main.chat",
+      "caller_file": "app/main.py",
+      "call_line": 38,
+      "expression": "HTTPException",
+      "arguments": [],
+      "keyword_arguments": {
+        "status_code": "503",
+        "detail": "'Ollama 모델에 연결할 수 없습니다.'"
+      },
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.main.chat",
+      "caller_file": "app/main.py",
+      "call_line": 62,
+      "expression": "HTTPException",
+      "arguments": [],
+      "keyword_arguments": {
+        "status_code": "503",
+        "detail": "'Ollama 모델에 연결할 수 없습니다.'"
+      },
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.initialize_database",
+      "caller_file": "app/memory/database.py",
+      "call_line": 8,
+      "expression": "DB_PATH.parent.mkdir",
+      "arguments": [],
+      "keyword_arguments": {
+        "parents": "True",
+        "exist_ok": "True"
+      },
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.initialize_database",
+      "caller_file": "app/memory/database.py",
+      "call_line": 10,
+      "expression": "sqlite3.connect",
+      "arguments": [
+        "DB_PATH"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.initialize_database",
+      "caller_file": "app/memory/database.py",
+      "call_line": 11,
+      "expression": "conn.execute",
+      "arguments": [
+        "'\\n            CREATE TABLE IF NOT EXISTS task_history (\\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\\n                user_message TEXT NOT NULL,\\n                agent_response TEXT NOT NULL,\\n                tool_used TEXT,\\n                tool_result TEXT,\\n                created_at TEXT DEFAULT CURRENT_TIMESTAMP\\n            )\\n        '"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.save_task",
+      "caller_file": "app/memory/database.py",
+      "call_line": 26,
+      "expression": "sqlite3.connect",
+      "arguments": [
+        "DB_PATH"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.save_task",
+      "caller_file": "app/memory/database.py",
+      "call_line": 27,
+      "expression": "conn.execute",
+      "arguments": [
+        "'\\n            INSERT INTO task_history\\n            (user_message, agent_response, tool_used, tool_result)\\n            VALUES (?, ?, ?, ?)\\n            '",
+        "(user_message, agent_response, tool_used, tool_result)"
+      ],
+      "keyword_arguments": {},
+      "received_in": "cursor",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 41,
+      "expression": "isinstance",
+      "arguments": [
+        "limit",
+        "int"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 42,
+      "expression": "ValueError",
+      "arguments": [
+        "'limit must be between 1 and 100'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 41,
+          "condition": "not isinstance(limit, int) or not 1 <= limit <= 100",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 44,
+      "expression": "sqlite3.connect",
+      "arguments": [
+        "DB_PATH"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 46,
+      "expression": "fetchall",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "rows",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 46,
+      "expression": "conn.execute",
+      "arguments": [
+        "'\\n            SELECT * FROM task_history\\n            ORDER BY id DESC LIMIT ?\\n            '",
+        "(limit,)"
+      ],
+      "keyword_arguments": {},
+      "received_in": "rows",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.memory.database.get_recent_tasks",
+      "caller_file": "app/memory/database.py",
+      "call_line": 54,
+      "expression": "dict",
+      "arguments": [
+        "row"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/model/ollama_client.py",
+      "call_line": 16,
+      "expression": "httpx.AsyncClient",
+      "arguments": [],
+      "keyword_arguments": {
+        "timeout": "120.0"
+      },
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/model/ollama_client.py",
+      "call_line": 17,
+      "expression": "client.post",
+      "arguments": [
+        "OLLAMA_URL"
+      ],
+      "keyword_arguments": {
+        "json": "payload"
+      },
+      "received_in": "response",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/model/ollama_client.py",
+      "call_line": 18,
+      "expression": "response.raise_for_status",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.model.ollama_client.ask_ollama",
+      "caller_file": "app/model/ollama_client.py",
+      "call_line": 19,
+      "expression": "response.json",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "data",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 13,
+      "expression": "sorted",
+      "arguments": [
+        "(str(path.relative_to(WORKSPACE)) for path in WORKSPACE.rglob('*') if path.is_file() and (not path.is_symlink()))"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 14,
+      "expression": "str",
+      "arguments": [
+        "path.relative_to(WORKSPACE)"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 14,
+      "expression": "path.relative_to",
+      "arguments": [
+        "WORKSPACE"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 15,
+      "expression": "WORKSPACE.rglob",
+      "arguments": [
+        "'*'"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 16,
+      "expression": "path.is_file",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.list_workspace_files",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 16,
+      "expression": "path.is_symlink",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 23,
+      "expression": "isinstance",
+      "arguments": [
+        "filename",
+        "str"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 24,
+      "expression": "ValueError",
+      "arguments": [
+        "'Invalid filename'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 23,
+          "condition": "not filename or not isinstance(filename, str)",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 29,
+      "expression": "any",
+      "arguments": [
+        "(part == '..' for part in Path(filename).parts)"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 29,
+      "expression": "Path",
+      "arguments": [
+        "filename"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 30,
+      "expression": "ValueError",
+      "arguments": [
+        "'Parent traversal is not allowed'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 29,
+          "condition": "any((part == '..' for part in Path(filename).parts))",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 32,
+      "expression": "target.is_symlink",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 33,
+      "expression": "ValueError",
+      "arguments": [
+        "'Symbolic links are not allowed'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 32,
+          "condition": "target.is_symlink()",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 35,
+      "expression": "target.resolve",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "target",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 36,
+      "expression": "target.is_relative_to",
+      "arguments": [
+        "WORKSPACE"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 37,
+      "expression": "ValueError",
+      "arguments": [
+        "'Access outside workspace is denied'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 36,
+          "condition": "not target.is_relative_to(WORKSPACE)",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 39,
+      "expression": "target.is_file",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 40,
+      "expression": "FileNotFoundError",
+      "arguments": [
+        "filename"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 39,
+          "condition": "not target.is_file()",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 42,
+      "expression": "target.stat",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 43,
+      "expression": "ValueError",
+      "arguments": [
+        "'File exceeds 1 MB limit'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 42,
+          "condition": "target.stat().st_size > 1024 * 1024",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.file_tools.read_workspace_file",
+      "caller_file": "app/tools/file_tools.py",
+      "call_line": 45,
+      "expression": "target.read_text",
+      "arguments": [],
+      "keyword_arguments": {
+        "encoding": "'utf-8'"
+      },
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.registry.register_tool",
+      "caller_file": "app/tools/registry.py",
+      "call_line": 9,
+      "expression": "ValueError",
+      "arguments": [
+        "f'이미 등록된 도구: {name}'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 8,
+          "condition": "name in TOOLS",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.registry.list_tools",
+      "caller_file": "app/tools/registry.py",
+      "call_line": 14,
+      "expression": "list",
+      "arguments": [
+        "TOOLS.keys()"
+      ],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.registry.list_tools",
+      "caller_file": "app/tools/registry.py",
+      "call_line": 14,
+      "expression": "TOOLS.keys",
+      "arguments": [],
+      "keyword_arguments": {},
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.registry.execute_tool",
+      "caller_file": "app/tools/registry.py",
+      "call_line": 19,
+      "expression": "ValueError",
+      "arguments": [
+        "f'등록되지 않은 도구: {name}'"
+      ],
+      "keyword_arguments": {},
+      "received_in": null,
+      "conditional_context": [
+        {
+          "line": 18,
+          "condition": "name not in TOOLS",
+          "branch": "true"
+        }
+      ],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    },
+    {
+      "caller": "app.tools.registry.execute_tool",
+      "caller_file": "app/tools/registry.py",
+      "call_line": 21,
+      "expression": null,
+      "arguments": [],
+      "keyword_arguments": {
+        "**": "kwargs"
+      },
+      "received_in": "return",
+      "conditional_context": [],
+      "target": null,
+      "resolution": "unresolved_or_external"
+    }
+  ],
+  "limitations": [
+    "Top-level Python functions are analyzed.",
+    "Class methods and nested function bodies are not indexed.",
+    "Only statically identifiable direct targets are resolved.",
+    "Runtime behavior and dynamic dispatch are not verified.",
+    "Conditional branches indicate syntax, not executed paths."
+  ]
+}

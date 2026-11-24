@@ -1,0 +1,3 @@
+    if target.stat().st_size > 1024 * 1024:
+        raise ValueError("File exceeds 1 MB limit")
+

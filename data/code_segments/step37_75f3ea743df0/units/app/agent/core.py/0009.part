@@ -1,0 +1,1 @@
+register_tool("list_workspace_files", list_workspace_files)

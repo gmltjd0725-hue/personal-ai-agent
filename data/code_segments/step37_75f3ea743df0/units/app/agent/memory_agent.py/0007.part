@@ -1,0 +1,9 @@
+    memory_request = (
+        "Answer the user's question using previous task records "
+        "when relevant. Do not invent missing history. "
+        "Respond in Korean.\n\n"
+        f"Previous tasks:\n{history_text}\n\n"
+        f"Current user question:\n{user_message}"
+    )
+
+    # Test whether the question explicitly asks about past activity.

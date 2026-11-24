@@ -1,0 +1,1 @@
+register_tool("calculator", calculator)

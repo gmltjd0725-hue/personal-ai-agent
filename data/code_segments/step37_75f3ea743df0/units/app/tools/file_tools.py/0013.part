@@ -1,0 +1,3 @@
+    if not target.is_relative_to(WORKSPACE):
+        raise ValueError("Access outside workspace is denied")
+

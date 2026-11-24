@@ -1,0 +1,47 @@
+=== A ANSWER ===
+### run_agent() 함수 설명
+
+**주요 목적**: `run_agent()` 함수는 사용자의 메시지를 처리하고, 필요한 경우 도구를 호출하여 답변을 생성하는 역할을 합니다.
+
+**입력**: 사용자의 메시지 (`user_message`)를 입력받습니다.
+
+**출력**: 답변을 포함한 딕셔너리 반환합니다.
+
+**실행 과정**:
+1. **시스템 메시지**: 사용자의 메시지에 대한 기본 메시지를 생성합니다.
+2. **HTTP 요청**: 사용자의 메시지와 도구를 포함한 메시지를 HTTP 서버로 전송합니다.
+3. **응답 처리**: HTTP 응답을 처리하고, 도구 결과를 사용합니다.
+4. **결과 메시지 생성**: 답변을 생성하고, 도구 결과를 포함합니다.
+5. **결과 메시지 전송**: 생성된 결과 메시지를 전송합니다.
+
+**특징**:
+- **시스템 메시지**: 사용자의 메시지에 대한 기본 메시지를 생성합니다.
+- **HTTP 요청**: 사용자의 메시지와 도구를 포함한 메시지를 HTTP 서버로 전송합니다.
+- **응답 처리**: HTTP 응답을 처리하고, 도구 결과를 사용합니다.
+- **결과 메시지 생성**: 답변을 생성하고, 도구 결과를 포함합니다.
+- **결과 메시지 전송**: 생성된 결과 메시지를 전송합니다.
+
+**참조**: 
+- **사용자의 메시지**: `user_message`
+- **HTTP 요청**: `httpx.AsyncClient`
+- **응답 처리**: `response.raise_for_status()`, `response.json()`
+- **결과 메시지 생성**: `assistant_message.get()`, `final_message.get()`
+- **결과 메시지 전송**: `client.post()`
+
+**참조 코드**:
+- **사용자의 메시지**: `user_message`
+- **HTTP 요청**: `httpx.AsyncClient`
+- **응답 처리**: `response.raise_for_status()`, `response.json()`
+- **결과 메시지 생성**: `assistant_message.get()`, `final_message.get()`
+- **결과 메시지 전송**: `client.post()`
+
+=== B ANSWER ===
+The `run_agent` function in `app/agent/core.py` is responsible for orchestrating the interaction between the user and the AI agent. It takes a `user_message` as input and returns a response in the form of a dictionary. The function is designed to handle asynchronous requests and responses, making use of `httpx.AsyncClient` for making HTTP POST requests.
+
+The function begins by setting up a list of messages that will be used for the conversation. The first message is a system message that introduces the AI agent and provides instructions. The second message is the user's input.
+
+The function then makes an asynchronous HTTP POST request to the `OLLAMA_URL` with the user's message and a JSON payload containing the messages, tool schema, and options. The response is expected to be a JSON object with a `message` key containing the assistant's response.
+
+The response is then parsed and the assistant's message is extracted. The function checks if there were any tool calls in the assistant's message. If there were, it processes each tool call by executing the tool and appending the tool's result to the `messages` list. It also appends a message indicating the tool used and the tool result.
+
+Finally, the function makes another asynchronous HTTP POST request to the `OLLAMA_URL` with the updated messages and options, and returns the final message along with the tool used and the tool result.

@@ -1,0 +1,23 @@
+    if is_memory_question:
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            response = await client.post(
+                OLLAMA_URL,
+                json={
+                    "model": MODEL_NAME,
+                    "messages": [
+                        {"role": "user", "content": memory_request}
+                    ],
+                    "stream": False
+                }
+            )
+            response.raise_for_status()
+            answer = response.json()["message"]["content"]
+
+        result = {
+            "response": answer,
+            "tool_used": None,
+            "tool_result": None
+        }
+    else:
+        result = await run_agent(user_message)
+

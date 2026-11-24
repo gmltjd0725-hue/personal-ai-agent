@@ -1,0 +1,2 @@
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+

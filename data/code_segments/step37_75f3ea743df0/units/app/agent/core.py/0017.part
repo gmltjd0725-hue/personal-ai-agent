@@ -1,0 +1,5 @@
+    return {
+        "response": final_message.get("content", ""),
+        "tool_used": executed[0]["name"],
+        "tool_result": executed[0]["result"]
+    }

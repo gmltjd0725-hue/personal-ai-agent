@@ -1,0 +1,30 @@
+{
+  "phase_seconds": {
+    "collect_evidence": 10.748,
+    "build_ast_context": 0.018,
+    "explain_code": 55.125
+  },
+  "http_post_seconds": [
+    54.015
+  ],
+  "ollama": {
+    "total_duration_seconds": 53.825,
+    "load_duration_seconds": 3.523,
+    "prompt_eval_duration_seconds": 23.763,
+    "eval_duration_seconds": 26.482,
+    "prompt_eval_count": 2862,
+    "eval_count": 486
+  },
+  "prompt_chars": 2439,
+  "evidence_items": 8,
+  "approval_wait_seconds": 0.938,
+  "total_seconds": 66.926,
+  "processing_seconds": 65.988,
+  "status": "success",
+  "review_status": "attention_required",
+  "citation_status": "missing",
+  "risk_reasons": [
+    "Citation validation requires review"
+  ],
+  "github_files": 7
+}

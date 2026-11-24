@@ -1,0 +1,200 @@
+{
+  "step": "41-A-2",
+  "source_commit": "4544dc4dbbd7096b131dbfb88981969a5418b576",
+  "source_files": 17,
+  "step37_manifest": "C:\\Users\\rnfod\\Downloads\\personal_ai_agent\\data\\code_segments\\step37_75f3ea743df0\\manifest.json",
+  "analysis": {
+    "facts": [
+      {
+        "caller": "app.agent.core.run_agent",
+        "target": "app.tools.registry.execute_tool",
+        "caller_file": "app/agent/core.py",
+        "call_line": 118,
+        "target_file": "app/tools/registry.py",
+        "target_definition_line": 17,
+        "arguments": [
+          "name"
+        ],
+        "keyword_arguments": {
+          "**": "arguments"
+        },
+        "received_in": "result",
+        "conditional_context": [],
+        "fact_id": "7a54a7839a11a9b3",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.agent.memory_agent.run_agent_with_memory",
+        "target": "app.memory.database.get_recent_tasks",
+        "caller_file": "app/agent/memory_agent.py",
+        "call_line": 15,
+        "target_file": "app/memory/database.py",
+        "target_definition_line": 38,
+        "arguments": [],
+        "keyword_arguments": {
+          "limit": "5"
+        },
+        "received_in": "history",
+        "conditional_context": [],
+        "fact_id": "40349b0007868b34",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.agent.memory_agent.run_agent_with_memory",
+        "target": "app.agent.core.run_agent",
+        "caller_file": "app/agent/memory_agent.py",
+        "call_line": 66,
+        "target_file": "app/agent/core.py",
+        "target_definition_line": 70,
+        "arguments": [
+          "user_message"
+        ],
+        "keyword_arguments": {},
+        "received_in": "result",
+        "conditional_context": [
+          {
+            "line": 45,
+            "condition": "is_memory_question",
+            "branch": "false"
+          }
+        ],
+        "fact_id": "33957d967ad9b3f3",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.agent.memory_agent.run_agent_with_memory",
+        "target": "app.memory.database.save_task",
+        "caller_file": "app/agent/memory_agent.py",
+        "call_line": 68,
+        "target_file": "app/memory/database.py",
+        "target_definition_line": 23,
+        "arguments": [],
+        "keyword_arguments": {
+          "user_message": "user_message",
+          "agent_response": "result['response']",
+          "tool_used": "result['tool_used']",
+          "tool_result": "str(result['tool_result']) if result['tool_result'] is not None else None"
+        },
+        "received_in": "task_id",
+        "conditional_context": [],
+        "fact_id": "f6bd8ea64d0c2c8a",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.main.chat",
+        "target": "app.model.ollama_client.ask_ollama",
+        "caller_file": "app/main.py",
+        "call_line": 32,
+        "target_file": "app/model/ollama_client.py",
+        "target_definition_line": 7,
+        "arguments": [
+          "request.message"
+        ],
+        "keyword_arguments": {},
+        "received_in": "answer",
+        "conditional_context": [],
+        "fact_id": "1ca6396c0f434f6c",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.main.chat",
+        "target": "app.model.ollama_client.ask_ollama",
+        "caller_file": "app/main.py",
+        "call_line": 56,
+        "target_file": "app/model/ollama_client.py",
+        "target_definition_line": 7,
+        "arguments": [
+          "request.message"
+        ],
+        "keyword_arguments": {},
+        "received_in": "answer",
+        "conditional_context": [],
+        "fact_id": "98e7b0def5c9afda",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.memory.database.save_task",
+        "target": "app.memory.database.initialize_database",
+        "caller_file": "app/memory/database.py",
+        "call_line": 24,
+        "target_file": "app/memory/database.py",
+        "target_definition_line": 7,
+        "arguments": [],
+        "keyword_arguments": {},
+        "received_in": null,
+        "conditional_context": [],
+        "fact_id": "026e015ce1b681ad",
+        "verification": "static_ast"
+      },
+      {
+        "caller": "app.memory.database.get_recent_tasks",
+        "target": "app.memory.database.initialize_database",
+        "caller_file": "app/memory/database.py",
+        "call_line": 39,
+        "target_file": "app/memory/database.py",
+        "target_definition_line": 7,
+        "arguments": [],
+        "keyword_arguments": {},
+        "received_in": null,
+        "conditional_context": [],
+        "fact_id": "7f9f628f16314b48",
+        "verification": "static_ast"
+      }
+    ],
+    "resolved_calls": 8,
+    "unresolved_or_external_calls": 68,
+    "indexed_functions": 15
+  },
+  "reference_tests": {
+    "correct_call": {
+      "status": "verified_structural",
+      "fact_id": "33957d967ad9b3f3",
+      "source": "app/agent/memory_agent.py:66",
+      "mismatches": [],
+      "semantic_correctness_proven": false
+    },
+    "reversed_call": {
+      "status": "contradicted",
+      "fact_id": "33957d967ad9b3f3",
+      "source": "app/agent/memory_agent.py:66",
+      "mismatches": [
+        {
+          "field": "caller",
+          "claimed": "app.agent.core.run_agent",
+          "observed": "app.agent.memory_agent.run_agent_with_memory"
+        },
+        {
+          "field": "target",
+          "claimed": "app.agent.memory_agent.run_agent_with_memory",
+          "observed": "app.agent.core.run_agent"
+        }
+      ],
+      "semantic_correctness_proven": false
+    },
+    "wrong_argument": {
+      "status": "contradicted",
+      "fact_id": "33957d967ad9b3f3",
+      "source": "app/agent/memory_agent.py:66",
+      "mismatches": [
+        {
+          "field": "arguments",
+          "claimed": [
+            "wrong_message"
+          ],
+          "observed": [
+            "user_message"
+          ]
+        }
+      ],
+      "semantic_correctness_proven": false
+    }
+  },
+  "status": "success",
+  "limitations": [
+    "AST로 확인된 최상위 함수의 직접 호출만 검증",
+    "자연어 주장 전체의 의미는 검증하지 않음",
+    "동적 호출 및 외부 함수 내부 동작은 미확인",
+    "조건 분기는 구문상의 위치이며 실행 보장은 아님",
+    "일부 AST 분석 제한 및 누락 가능성 존재"
+  ]
+}

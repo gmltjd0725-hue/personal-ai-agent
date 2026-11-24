@@ -1,0 +1,3 @@
+    if target.is_symlink():
+        raise ValueError("Symbolic links are not allowed")
+

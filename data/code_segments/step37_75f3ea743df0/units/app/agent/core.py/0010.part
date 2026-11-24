@@ -1,0 +1,2 @@
+register_tool("read_workspace_file", read_workspace_file)
+

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal AI Agent</title>
+<style>
+:root{font-family:system-ui,"Malgun Gothic",sans-serif;color:#e7edf5;background:#0b1220}
+*{box-sizing:border-box}
+body{margin:0}
+header{padding:20px 28px;border-bottom:1px solid #29354a;background:#111b2d}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#9baac2}
+main{max-width:1050px;margin:28px auto;padding:0 18px}
+.panel{background:#152137;border:1px solid #34445d;border-radius:16px;padding:22px;margin-bottom:18px}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;font-weight:600;margin-bottom:8px}
+textarea,select{width:100%;background:#0d1728;color:#fff;border:1px solid #52627b;border-radius:9px;padding:13px;font:inherit}
+textarea{min-height:105px;resize:vertical}
+button{border:0;border-radius:9px;padding:12px 17px;background:#477df3;color:white;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#34445d}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+small,.muted{color:#a8b7cd}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-family:inherit}
+a{color:#91b9ff}
+#approval{border:1px solid #d4a64d;background:#302a1b;border-radius:12px;padding:16px;margin-top:18px}
+#status{margin-top:14px;color:#bdcee8}
+#output{min-height:120px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Personal AI Agent</h1>
+<p>Local AI / GitHub AST / Ollama</p>
+</header>
+<main>
+<section class="panel">
+<h2>AI Agent Workspace</h2>
+<label for="mode">Analysis mode</label>
+<select id="mode">
+<option value="fast">GitHub Fast Path (AST)</option>
+<option value="chat">Ollama AI Chat</option>
+</select>
+<br><br>
+<label for="question">Your question</label>
+<textarea id="question">Explain run_agent() in app/agent/core.py</textarea>
+<div class="actions">
+<button id="start">Start</button>
+<button class="secondary" id="clear">Clear results</button>
+</div>
+<div id="status" role="status" aria-live="polite">Ready</div>
+<div id="approval" class="hidden">
+<h2>GitHub access approval</h2>
+<p id="approval-question"></p>
+<p class="muted">Review the exact request before allowing a GitHub read.</p>
+<div class="actions">
+<button id="approve">Approve and execute</button>
+<button class="secondary" id="deny">Cancel</button>
+</div>
+</div>
+</section>
+<section class="panel">
+<h2>Analysis result</h2>
+<small id="metadata">No analysis executed</small>
+<pre id="output"></pre>
+</section>
+</main>
+<script src="/ui/assets/app.js" defer></script>
+</body>
+</html>

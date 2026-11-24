@@ -1,0 +1,5 @@
+app = FastAPI(
+    title="Personal AI Agent",
+    version="0.1.0"
+)
+
