@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-# Personal AI Agent
+# Personal AI Agent(미완성)
 
 ### Local LLM · Intelligent Automation · Evidence-Based Analysis
 
